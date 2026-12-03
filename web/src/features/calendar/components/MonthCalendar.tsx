@@ -14,7 +14,6 @@ import {
   format,
   isSameMonth,
   isToday,
-  isWithinInterval,
   startOfDay,
   startOfMonth,
   startOfWeek,
@@ -32,6 +31,12 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { CalendarEventSearch } from "@/features/calendar/components/CalendarEventSearch";
 import { getCategoryColor } from "@/features/calendar/helpers/categories";
+import {
+  eventsInRange,
+  eventsOnDay,
+  eventTouchesDay,
+  isMultiDayEvent,
+} from "@/features/calendar/helpers/event-days";
 
 // Hafta Pazartesi başlar (date-fns: 1 = Pazartesi).
 const WEEK_STARTS_ON = 1 as const;
@@ -76,50 +81,6 @@ const MOBILE_VIEW_QUERY = "(max-width: 767px)";
 function getInitialView(): CalendarView {
   if (typeof window === "undefined") return "month";
   return window.matchMedia(MOBILE_VIEW_QUERY).matches ? "list" : "month";
-}
-
-function eventsForDay(events: CalendarEvent[], day: Date): CalendarEvent[] {
-  const dayStart = startOfDay(day);
-  return events
-    .filter((event) =>
-      isWithinInterval(dayStart, {
-        start: startOfDay(event.start),
-        end: startOfDay(event.end),
-      }),
-    )
-    .sort((a, b) => {
-      // Tüm gün olanlar önce, sonra başlangıç saatine göre.
-      if (!!a.allDay !== !!b.allDay) return a.allDay ? -1 : 1;
-      return a.start.getTime() - b.start.getTime();
-    });
-}
-
-function compareEventsChronologically(a: CalendarEvent, b: CalendarEvent): number {
-  const byStart = a.start.getTime() - b.start.getTime();
-  if (byStart !== 0) return byStart;
-  // Aynı anda başlayanlarda tüm gün olanlar önce.
-  if (!!a.allDay !== !!b.allDay) return a.allDay ? -1 : 1;
-  return a.title.localeCompare(b.title, "tr");
-}
-
-function eventsInRange(events: CalendarEvent[], rangeStart: Date, rangeEnd: Date): CalendarEvent[] {
-  const start = startOfDay(rangeStart);
-  const end = startOfDay(rangeEnd);
-  return events
-    .filter((event) => {
-      const eventStart = startOfDay(event.start);
-      const eventEnd = startOfDay(event.end);
-      return eventStart <= end && eventEnd >= start;
-    })
-    .sort(compareEventsChronologically);
-}
-
-function eventTouchesDay(event: CalendarEvent, day: Date): boolean {
-  const dayStart = startOfDay(day);
-  return isWithinInterval(dayStart, {
-    start: startOfDay(event.start),
-    end: startOfDay(event.end),
-  });
 }
 
 // Bir ayın 7x6 ızgarasında gösterilecek günleri (önceki/sonraki ay taşmaları
@@ -177,7 +138,7 @@ function ListEventRow({
   const color = getCategoryColor(firstCategory?.slug);
   const dateStart = event.displayStart ?? event.start;
   const dateEnd = event.displayEnd ?? event.end;
-  const isMultiDay = startOfDay(dateStart).getTime() !== startOfDay(dateEnd).getTime();
+  const isMultiDay = isMultiDayEvent(event);
 
   return (
     <button
@@ -260,12 +221,21 @@ export function MonthCalendar({
     [currentMonth],
   );
 
-  const listEvents = useMemo(
-    () => eventsInRange(visibleEvents, startOfMonth(currentMonth), endOfMonth(currentMonth)),
-    [visibleEvents, currentMonth],
-  );
+  const [today] = useState(() => startOfDay(new Date()));
+  const [showPastInList, setShowPastInList] = useState(false);
+  // Bu ayın listesi bugünden başlar; geçmiş günler istenirse açılır. Aksi
+  // halde mobilde ziyaretçi önce biten maçları kaydırmak zorunda kalıyordu.
+  const listStartsToday = isSameMonth(currentMonth, today) && !showPastInList;
 
-  const today = startOfDay(new Date());
+  const listEvents = useMemo(
+    () =>
+      eventsInRange(
+        visibleEvents,
+        listStartsToday ? today : startOfMonth(currentMonth),
+        endOfMonth(currentMonth),
+      ),
+    [visibleEvents, currentMonth, listStartsToday, today],
+  );
 
   function handleSearchSelect(event: CalendarEvent) {
     setCurrentMonth(startOfMonth(event.start));
@@ -422,6 +392,15 @@ export function MonthCalendar({
         </TooltipProvider>
       ) : view === "list" ? (
         <div className="-mx-4 flex flex-col divide-y border-y bg-card sm:mx-0 sm:overflow-hidden sm:rounded-b-xl sm:border-0 sm:shadow-surface">
+          {listStartsToday && (
+            <button
+              type="button"
+              onClick={() => setShowPastInList(true)}
+              className="px-4 py-2.5 text-left text-xs text-muted-foreground transition-colors duration-150 hover:bg-accent/60 hover:text-foreground"
+            >
+              Ayın önceki günlerini göster
+            </button>
+          )}
           {listEvents.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-muted-foreground">
               Bu ay gösterilecek bir şey yok.
@@ -451,7 +430,7 @@ export function MonthCalendar({
 
               <div className="grid grid-cols-7 overflow-hidden border-t border-l">
                 {days.map((day) => {
-                  const dayEvents = eventsForDay(visibleEvents, day);
+                  const dayEvents = eventsOnDay(visibleEvents, day);
                   const hasOverflow = dayEvents.length > MAX_VISIBLE_PER_DAY;
                   const visibleCount = hasOverflow ? MAX_VISIBLE_PER_DAY - 1 : dayEvents.length;
                   const visible = dayEvents.slice(0, visibleCount);
@@ -524,7 +503,7 @@ function MiniMonth({
 
       <div className="grid grid-cols-7">
         {days.map((day) => {
-          const dayEvents = eventsForDay(events, day);
+          const dayEvents = eventsOnDay(events, day);
           const inMonth = isSameMonth(day, month);
 
           const showDots = inMonth && dayEvents.length > 0;

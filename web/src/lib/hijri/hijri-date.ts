@@ -27,7 +27,7 @@ const HIJRI_MONTH_NAMES: Record<number, string> = {
   12: "Zilhicce",
 };
 
-function hijriMonthName(month: number): string {
+export function hijriMonthName(month: number): string {
   return HIJRI_MONTH_NAMES[month] ?? String(month);
 }
 

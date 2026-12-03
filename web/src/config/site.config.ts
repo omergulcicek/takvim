@@ -8,11 +8,12 @@ const siteUrl = getSiteUrl();
 export const siteConfig: SiteConfig = {
   name: env.VITE_APP_NAME,
   description:
-    "Kategori bazlı takvim aboneliği. Seç, abone ol — etkinlikler Apple, Google veya Outlook takviminde otomatik güncellenir.",
+    "Kandiller, bayramlar, derbiler ve tarihte bugün; telefonunuzun takviminde. Bir kez abone olun, Apple, Google veya Outlook takviminiz kendini doldursun.",
   url: siteUrl,
   ogImage: `${siteUrl}/og.png`,
   links: {
     github: "https://github.com/omergulcicek/takvim",
     twitter: "https://omergulcicek.com/",
+    buyMeACoffee: "https://buymeacoffee.com/omergulcicek",
   },
 };

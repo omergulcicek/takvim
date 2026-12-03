@@ -4,14 +4,13 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import { cn } from "@/lib/utils";
 
-import { Button } from "@/components/ui/button";
 import { Apple } from "@/components/ui/svgs/apple";
 import { Google } from "@/components/ui/svgs/google";
 import { MicrosoftOutlook } from "@/components/ui/svgs/microsoftOutlook";
 import {
   SECTION_DESC_CLASS,
+  SECTION_EYEBROW_CLASS,
   SECTION_HEADING_CLASS,
-  SECTION_NARROW_CLASS,
   SECTION_SCROLL_CLASS,
   SITE_SECTIONS,
 } from "@/features/calendar/data/site-nav";
@@ -82,113 +81,124 @@ export function HowToSubscribeSection() {
   return (
     <section
       id={SITE_SECTIONS.nasilEkle}
-      className={cn(SECTION_SCROLL_CLASS, SECTION_NARROW_CLASS)}
+      className={cn(
+        SECTION_SCROLL_CLASS,
+        "mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16",
+      )}
     >
-      <h2 className={cn(SECTION_HEADING_CLASS, "text-balance")}>Nasıl eklerim?</h2>
-      <p className={cn("mt-1.5", SECTION_DESC_CLASS, "text-pretty")}>
-        Kullandığınız uygulamayı seçin ve adımları izleyin.
-      </p>
+      <div className="flex flex-col gap-3">
+        <p className={SECTION_EYEBROW_CLASS}>Kurulum</p>
+        <h2 className={SECTION_HEADING_CLASS}>Nasıl eklerim?</h2>
+        <p className={SECTION_DESC_CLASS}>
+          Abone ol düğmesi çoğu zaman yeterli. Olmazsa uygulamanızı seçin, adımları izleyin; bir
+          dakikadan kısa sürer.
+        </p>
 
-      <div
-        role="tablist"
-        aria-label="Takvim uygulaması"
-        className="mt-5 flex gap-1 rounded-xl bg-muted/50 p-1 shadow-surface"
-      >
-        {(Object.keys(DEVICE_GUIDES) as DeviceGuide[]).map((key) => {
-          const Icon = DEVICE_ICONS[key];
-          const selected = deviceGuide === key;
+        <div role="tablist" aria-label="Takvim uygulaması" className="mt-5 flex flex-col gap-2">
+          {(Object.keys(DEVICE_GUIDES) as DeviceGuide[]).map((key) => {
+            const Icon = DEVICE_ICONS[key];
+            const selected = deviceGuide === key;
 
-          return (
-            <Button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              size="sm"
-              variant="ghost"
-              static
-              className={cn(
-                "h-auto min-w-0 flex-1 basis-0 flex-col gap-1 px-2 py-2.5 text-center whitespace-normal sm:h-9 sm:flex-row sm:gap-2 sm:px-3 sm:py-0 sm:text-left",
-                "transition-[background-color,color,box-shadow] duration-150 ease-out-strong",
-                selected
-                  ? "bg-background font-medium text-foreground shadow-surface"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-              onClick={() => setDeviceGuide(key)}
-            >
-              <Icon aria-hidden className="size-5 shrink-0 sm:size-4" />
-              <span className="text-[10px] leading-tight sm:text-xs">
-                {DEVICE_GUIDES[key].label}
-              </span>
-            </Button>
-          );
-        })}
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className={cn(
+                  "flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left",
+                  "transition-[background-color,border-color,color] duration-150 ease-out-strong",
+                  selected
+                    ? "border-white/15 bg-card text-foreground shadow-[0_20px_40px_-24px_rgb(0_0_0/0.9)]"
+                    : "border-transparent text-muted-foreground hover:bg-card/60 hover:text-foreground",
+                )}
+                onClick={() => setDeviceGuide(key)}
+              >
+                <span className="grid size-9 place-items-center rounded-xl bg-background/70 shadow-surface">
+                  <Icon aria-hidden className="size-4" />
+                </span>
+                <span className="flex-1 text-sm font-semibold">{DEVICE_GUIDES[key].label}</span>
+                <span
+                  className={cn(
+                    "size-1.5 rounded-full bg-brand transition-opacity duration-150",
+                    selected ? "opacity-100" : "opacity-0",
+                  )}
+                  aria-hidden
+                />
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <AnimatePresence initial={false} mode="wait">
-        <motion.div
-          key={deviceGuide}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 8, filter: "blur(4px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={
-            prefersReducedMotion
-              ? { opacity: 0 }
-              : {
-                  opacity: 0,
-                  y: -8,
-                  filter: "blur(4px)",
-                  transition: { duration: 0.15, ease: easeOut },
-                }
-          }
-          transition={{ duration: 0.25, ease: easeOut }}
-          className="mt-4"
-        >
-          <ol className="relative space-y-0">
-            {guide.steps.map((step, index) => {
-              const stepNumber = index + 1;
-              const isLast = index === guide.steps.length - 1;
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 sm:p-8">
+        <AnimatePresence initial={false} mode="wait">
+          <motion.div
+            key={deviceGuide}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : {
+                    opacity: 0,
+                    y: -8,
+                    filter: "blur(4px)",
+                    transition: { duration: 0.15, ease: easeOut },
+                  }
+            }
+            transition={{ duration: 0.25, ease: easeOut }}
+          >
+            <ol className="relative">
+              {guide.steps.map((step, index) => {
+                const stepNumber = index + 1;
+                const isLast = index === guide.steps.length - 1;
 
-              return (
-                <li key={step} className="relative flex gap-3 pb-5 last:pb-0">
-                  {!isLast ? (
+                return (
+                  <li key={step} className="relative flex gap-4 pb-6 last:pb-0">
+                    {!isLast ? (
+                      <span
+                        aria-hidden
+                        className="absolute top-9 bottom-1 left-[17px] w-px bg-gradient-to-b from-border to-transparent"
+                      />
+                    ) : null}
                     <span
+                      className={cn(
+                        "relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold tabular-nums",
+                        index === 0
+                          ? "bg-brand text-brand-foreground"
+                          : "bg-background text-foreground shadow-surface",
+                      )}
                       aria-hidden
-                      className="absolute top-7 bottom-0 left-[15px] w-px bg-border"
-                    />
-                  ) : null}
-                  <span
-                    className={cn(
-                      "relative z-10 flex size-8 shrink-0 items-center justify-center",
-                      "rounded-full bg-muted text-xs font-semibold text-foreground tabular-nums",
-                      "ring-2 ring-background",
-                    )}
-                    aria-hidden
-                  >
-                    {stepNumber}
-                  </span>
-                  <p className="min-w-0 flex-1 pt-1.5 text-sm text-pretty text-muted-foreground">
-                    <span className="sr-only">Adım {stepNumber}: </span>
-                    {step}
-                  </p>
-                </li>
-              );
-            })}
-          </ol>
-          {guide.note && (
-            <p className="mt-3 text-xs text-pretty text-muted-foreground">{guide.note}</p>
-          )}
-          <p className="mt-3 text-xs">
-            <a
-              href={guide.helpUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-brand underline-offset-4 transition-opacity duration-150 hover:underline"
-            >
-              {guide.helpLabel}
-            </a>
-          </p>
-        </motion.div>
-      </AnimatePresence>
+                    >
+                      {stepNumber}
+                    </span>
+                    <p className="min-w-0 flex-1 pt-1.5 text-[15px] text-pretty text-foreground/80">
+                      <span className="sr-only">Adım {stepNumber}: </span>
+                      {step}
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+            {guide.note && (
+              <p className="mt-6 rounded-2xl bg-background/60 px-4 py-3 text-sm text-pretty text-muted-foreground shadow-surface">
+                {guide.note}
+              </p>
+            )}
+            <p className="mt-4 text-sm">
+              <a
+                href={guide.helpUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-brand underline-offset-4 transition-opacity duration-150 hover:underline"
+              >
+                {guide.helpLabel} ↗
+              </a>
+            </p>
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </section>
   );
 }

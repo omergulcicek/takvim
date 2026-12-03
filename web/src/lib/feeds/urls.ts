@@ -14,23 +14,27 @@ export function buildSubscribeFeedPath(slugs: string[]): string {
   return `/feeds/subscribe.ics?${params.toString()}`;
 }
 
-export function buildAllFeedUrl(): string {
-  return toAbsoluteUrl(buildAllFeedPath());
+export function buildAllFeedUrl(origin?: string): string {
+  return toAbsoluteUrl(buildAllFeedPath(), origin);
 }
 
 export function buildCategoryFeedUrl(slug: string): string {
   return toAbsoluteUrl(buildCategoryFeedPath(slug));
 }
 
-export function buildSubscribeFeedUrl(slugs: string[]): string {
+export function buildSubscribeFeedUrl(slugs: string[], origin?: string): string {
   if (slugs.length === 0) return "";
-  return toAbsoluteUrl(buildSubscribeFeedPath(slugs));
+  return toAbsoluteUrl(buildSubscribeFeedPath(slugs), origin);
 }
 
-export function resolveSubscribeFeedUrl(selectedSlugs: string[], allSlugs: string[]): string {
+export function resolveSubscribeFeedUrl(
+  selectedSlugs: string[],
+  allSlugs: string[],
+  origin?: string,
+): string {
   if (selectedSlugs.length === 0) return "";
   if (selectedSlugs.length === allSlugs.length) {
-    return buildAllFeedUrl();
+    return buildAllFeedUrl(origin);
   }
-  return buildSubscribeFeedUrl(selectedSlugs);
+  return buildSubscribeFeedUrl(selectedSlugs, origin);
 }

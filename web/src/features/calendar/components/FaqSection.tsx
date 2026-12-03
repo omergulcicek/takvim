@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/accordion";
 import {
   SECTION_DESC_CLASS,
+  SECTION_EYEBROW_CLASS,
   SECTION_HEADING_CLASS,
-  SECTION_NARROW_CLASS,
   SECTION_SCROLL_CLASS,
   SITE_SECTIONS,
 } from "@/features/calendar/data/site-nav";
@@ -75,25 +75,41 @@ const FAQ_ITEMS: FaqItem[] = [
 
 export function FaqSection() {
   return (
-    <section id={SITE_SECTIONS.sss} className={cn(SECTION_SCROLL_CLASS, SECTION_NARROW_CLASS)}>
-      <h2 className={cn(SECTION_HEADING_CLASS, "text-balance")}>Sıkça sorulan sorular</h2>
-      <p className={cn("mt-1.5", SECTION_DESC_CLASS, "text-pretty")}>
-        Abonelik, güncelleme ve içerik hakkında sık sorulanlar.
-      </p>
-      <div className="mt-5 rounded-xl bg-card px-1 shadow-surface">
-        <Accordion type="single" collapsible className="w-full">
-          {FAQ_ITEMS.map((item) => (
-            <AccordionItem key={item.question} value={item.question} className="px-3">
-              <AccordionTrigger className="text-left text-sm hover:no-underline">
-                {item.question}
-              </AccordionTrigger>
-              <AccordionContent className="text-pretty text-muted-foreground">
-                {item.answer}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+    <section
+      id={SITE_SECTIONS.sss}
+      className={cn(
+        SECTION_SCROLL_CLASS,
+        "mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16",
+      )}
+    >
+      <div className="flex flex-col gap-3">
+        <p className={SECTION_EYEBROW_CLASS}>SSS</p>
+        <h2 className={SECTION_HEADING_CLASS}>Aklınıza takılanlar</h2>
+        <p className={SECTION_DESC_CLASS}>
+          Bulamadığınız bir cevap mı var?{" "}
+          <a
+            href={GITHUB_ISSUES_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="text-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:decoration-brand"
+          >
+            GitHub'da sorun
+          </a>
+          .
+        </p>
       </div>
+      <Accordion type="single" collapsible className="w-full border-t border-border">
+        {FAQ_ITEMS.map((item) => (
+          <AccordionItem key={item.question} value={item.question} className="border-border">
+            <AccordionTrigger className="py-5 text-left text-base font-medium hover:no-underline">
+              {item.question}
+            </AccordionTrigger>
+            <AccordionContent className="pb-5 text-[15px] text-pretty text-muted-foreground">
+              {item.answer}
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
     </section>
   );
 }

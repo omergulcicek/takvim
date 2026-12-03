@@ -12,8 +12,8 @@ export const Route = createFileRoute("/site.webmanifest")({
           description: siteConfig.description,
           start_url: "/",
           display: "standalone",
-          background_color: "#ffffff",
-          theme_color: "#ffffff",
+          background_color: "#0f0d0c",
+          theme_color: "#0f0d0c",
           icons: [
             {
               src: "/favicon-32x32.png",

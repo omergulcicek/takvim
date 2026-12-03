@@ -1,5 +1,5 @@
 import { addDays } from "date-fns";
-import { toGregorian } from "hijri-converter";
+import { toGregorian, toHijri } from "hijri-converter";
 
 import { DIYANET_HIJRI_ANCHORS } from "@/lib/hijri/diyanet-hijri-anchors";
 import type { DianetHijriAnchor } from "@/lib/hijri/diyanet-hijri-anchors";
@@ -80,6 +80,32 @@ export function hijriToGregorianParts(ah: number, hm: number, hd: number): Grego
   const fromAnchors = resolveFromDiyanetAnchors(ah, hm, hd);
   if (fromAnchors) return fromAnchors;
   return toGregorian(ah, hm, hd);
+}
+
+export type HijriParts = {
+  hy: number;
+  hm: number;
+  hd: number;
+};
+
+/**
+ * Miladi günün Diyanet'e göre Hicri karşılığı. Astronomik dönüşüm Diyanet'in
+ * ilan ettiği ay başlarından bir gün sapabildiği için aday günler, çapalarla
+ * geri çevrildiğinde aynı miladi güne düşene kadar denenir.
+ */
+export function gregorianToHijriParts(gy: number, gm: number, gd: number): HijriParts {
+  const base = Date.UTC(gy, gm - 1, gd);
+  for (const offset of [0, 1, -1, 2, -2]) {
+    const candidateDay = new Date(base + offset * 86_400_000);
+    const candidate = toHijri(
+      candidateDay.getUTCFullYear(),
+      candidateDay.getUTCMonth() + 1,
+      candidateDay.getUTCDate(),
+    );
+    const back = hijriToGregorianParts(candidate.hy, candidate.hm, candidate.hd);
+    if (back.gy === gy && back.gm === gm && back.gd === gd) return candidate;
+  }
+  return toHijri(gy, gm, gd);
 }
 
 export function findHijriOccurrenceInGregorianYear(

@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = "https://takvim.omergulcicek.com";
+export const DEFAULT_SITE_URL = "https://takvim.omergulcicek.com";
 
 export function getSiteUrl(): string {
   if (typeof window !== "undefined") {
@@ -11,8 +11,8 @@ export function getSiteHostname(): string {
   return new URL(getSiteUrl()).hostname;
 }
 
-export function toAbsoluteUrl(path: string): string {
-  return `${getSiteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
+export function toAbsoluteUrl(path: string, origin: string = getSiteUrl()): string {
+  return `${origin}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 export function toWebcalUrl(httpsUrl: string): string {

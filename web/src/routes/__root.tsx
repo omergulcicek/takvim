@@ -3,6 +3,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
+import bricolageCss from "@fontsource-variable/bricolage-grotesque/index.css?url";
 import interCss from "@fontsource-variable/inter/index.css?url";
 import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
 
@@ -26,11 +27,14 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#0f0d0c" },
       ...seoHeadMeta(),
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: interCss },
+      { rel: "stylesheet", href: bricolageCss },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "icon", href: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
@@ -57,7 +61,7 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr" className="h-full" suppressHydrationWarning>
+    <html lang="tr" className="dark h-full" style={{ colorScheme: "dark" }}>
       <head>
         <HeadContent />
       </head>

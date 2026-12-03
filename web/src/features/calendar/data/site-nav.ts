@@ -1,22 +1,15 @@
 export const SECTION_SCROLL_CLASS = "scroll-mt-24";
 export const SECTION_SCROLL_OFFSET = 96;
-export const SECTION_HEADING_CLASS = "text-2xl font-semibold tracking-tight sm:text-3xl";
-export const SECTION_DESC_CLASS = "text-sm text-muted-foreground sm:text-base";
+export const SECTION_HEADING_CLASS =
+  "font-display text-3xl font-bold tracking-[-0.03em] text-balance sm:text-4xl md:text-5xl";
+export const SECTION_DESC_CLASS = "text-base text-pretty text-muted-foreground sm:text-lg";
+export const SECTION_EYEBROW_CLASS = "text-xs font-semibold tracking-[0.18em] text-brand uppercase";
 export const SECTION_NARROW_CLASS = "mx-auto w-full max-w-4xl";
-
-// "tarihî olaylar" tek kavram; `text-balance` satır sonunda bölmesin diye
-// aralarında bölünmez boşluk kullanılır.
-export const SITE_TAGLINE =
-  "Dini günler, önemli şahsiyetler, tarihî olaylar ve maçlar telefonunuzun takviminde";
-
-export const SITE_DESCRIPTION =
-  "İlgilendiğiniz kategorileri seçin; etkinlikler Apple, Google veya Outlook takviminize düşer. Telefonunuzda bir güne dokunduğunuzda ne olduğunu, kısa açıklamasını ve kaynağını okursunuz.";
-
-export const SITE_HIGHLIGHTS = ["Ücretsiz", "Kayıt gerekmez", "Otomatik güncellenir"] as const;
 
 export const SITE_SECTIONS = {
   takvim: "takvim",
   abonelik: "abonelik",
+  onizleme: "onizleme",
   nasilEkle: "nasil-eklerim",
   kategoriler: "kategoriler",
   sss: "sss",
@@ -27,8 +20,8 @@ export type SiteSectionId = (typeof SITE_SECTIONS)[keyof typeof SITE_SECTIONS];
 export type NavTarget = "top" | SiteSectionId;
 
 export const HEADER_NAV = [
-  { label: "Önizleme", target: "top" as const },
-  { label: "Abonelik", target: SITE_SECTIONS.abonelik },
+  { label: "Abone ol", target: SITE_SECTIONS.abonelik },
+  { label: "Önizleme", target: SITE_SECTIONS.onizleme },
   { label: "Nasıl eklerim?", target: SITE_SECTIONS.nasilEkle },
   { label: "SSS", target: SITE_SECTIONS.sss },
 ] as const;

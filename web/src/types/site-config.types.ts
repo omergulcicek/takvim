@@ -6,5 +6,6 @@ export type SiteConfig = {
   links: {
     github: string;
     twitter: string;
+    buyMeACoffee: string;
   };
 };

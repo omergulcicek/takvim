@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { Search } from "lucide-react";
-import { format, startOfDay } from "date-fns";
+import { format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { useHotkeys } from "react-hotkeys-hook";
 
@@ -20,12 +20,13 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import type { CalendarEvent } from "@/features/calendar/components/MonthCalendar";
 import { getCategoryColor } from "@/features/calendar/helpers/categories";
+import { isMultiDayEvent } from "@/features/calendar/helpers/event-days";
 import { searchCalendarEvents } from "@/features/calendar/helpers/search-calendar-events";
 
 function formatEventDate(event: CalendarEvent): string {
   const dateStart = event.displayStart ?? event.start;
   const dateEnd = event.displayEnd ?? event.end;
-  const isMultiDay = startOfDay(dateStart).getTime() !== startOfDay(dateEnd).getTime();
+  const isMultiDay = isMultiDayEvent(event);
 
   if (isMultiDay) {
     return `${format(dateStart, "d MMM yyyy", { locale: tr })} – ${format(dateEnd, "d MMM yyyy", { locale: tr })}`;

@@ -1,20 +1,41 @@
+import { useId } from "react";
 import type { SVGProps } from "react";
 
 import { cn } from "@/lib/utils";
 
 /**
- * Projenin kendi işareti: takvim ızgarası ve vurgulanmış "bugün". Noktalar
- * zemin rengiyle oyulur, böylece açık ve koyu temada da marka renginden ayrışır.
+ * Projenin işareti: saatli maarif takviminden bir yaprak. Kırmızı başlık, iki
+ * halka ve kıvrılmış sağ alt köşe; köşe "yaprağı kopar, yarın gelsin" fikrini
+ * taşır. Renkler sabittir çünkü site tek (koyu) temalıdır; `public/favicon.svg`
+ * ile birebir aynı geometriyi kullanır.
  */
-const CalendarMark = ({ className, ...props }: SVGProps<SVGSVGElement>) => (
-  <svg {...props} className={cn("size-6", className)} viewBox="0 0 24 24" fill="none">
-    <path d="M8 2.5v3M16 2.5v3" className="stroke-brand" strokeWidth="2.5" strokeLinecap="round" />
-    <rect x="2.5" y="4.5" width="19" height="17" rx="5.5" className="fill-brand" />
-    <circle cx="9" cy="11.5" r="1.4" className="fill-background opacity-45" />
-    <circle cx="15" cy="11.5" r="1.4" className="fill-background opacity-45" />
-    <circle cx="9" cy="16.5" r="1.4" className="fill-background opacity-45" />
-    <circle cx="15" cy="16.5" r="1.4" className="fill-background" />
-  </svg>
-);
+const CalendarMark = ({ className, ...props }: SVGProps<SVGSVGElement>) => {
+  const clipId = useId();
+  const foldId = useId();
+
+  return (
+    <svg {...props} className={cn("size-6", className)} viewBox="0 0 32 32" fill="none">
+      <defs>
+        <linearGradient id={foldId} x1="22" y1="22" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#C9BB9E" />
+          <stop offset="1" stopColor="#EDE4D2" />
+        </linearGradient>
+        <clipPath id={clipId}>
+          <path d="M4 12a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v9l-7 7H10a6 6 0 0 1-6-6V12Z" />
+        </clipPath>
+      </defs>
+      <path d="M4 12a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v9l-7 7H10a6 6 0 0 1-6-6V12Z" fill="#F5EFE2" />
+      <rect x="0" y="0" width="32" height="14" fill="#E5483B" clipPath={`url(#${clipId})`} />
+      <path d="M28 21l-7 7" stroke="#2B2420" strokeOpacity="0.18" strokeWidth="1.2" />
+      <path d="M28 21h-4a3 3 0 0 0-3 3v4l7-7Z" fill={`url(#${foldId})`} />
+      <rect x="9" y="17.5" width="11" height="2.6" rx="1.3" fill="#2B2420" />
+      <rect x="9" y="22.2" width="6.5" height="2.6" rx="1.3" fill="#2B2420" fillOpacity="0.35" />
+      <rect x="9.5" y="2.5" width="3" height="7" rx="1.5" fill="#F5EFE2" />
+      <rect x="19.5" y="2.5" width="3" height="7" rx="1.5" fill="#F5EFE2" />
+      <rect x="9.5" y="7" width="3" height="2.5" rx="1.25" fill="#B8352B" />
+      <rect x="19.5" y="7" width="3" height="2.5" rx="1.25" fill="#B8352B" />
+    </svg>
+  );
+};
 
 export { CalendarMark };
