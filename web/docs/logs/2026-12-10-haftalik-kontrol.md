@@ -46,3 +46,7 @@ Yok.
 - 7 skorsuz maç (yukarıdaki liste).
 - Pencerede placeholder: Eyüpspor - Galatasaray 2026-12-13 12:00; olası mükerrer kayıt incelenmeli.
 - Fikstür penceresi kaynaklardan doğrulanamadı.
+
+## Düzeltme (kullanıcı talimatı)
+
+Kullanıcı 12 Aralık 19:00 kaydının doğru olduğunu bildirdi; mükerrer 13 Aralık 12:00 kaydı (ve 1 kategori bağlantısı) silindi. Migration: `20261210023000_update_eyupspor_galatasaray_mukerrer.sql` (SQL `execute_sql` ile uygulandı, dosya kayıt amaçlı). Bu nedenle Adım 3'teki placeholder artık kalmadı; "Kalan iş"teki placeholder ve mükerrer maddesi kapandı.
