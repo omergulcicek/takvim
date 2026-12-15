@@ -138,6 +138,16 @@ export function buildFeedFilename(categorySlugs: string[] | "all"): string {
   return "subscribe.ics";
 }
 
+/** Calendar apps refetch on their own schedule; an hour keeps their copy fresh enough. */
+const FEED_CLIENT_CACHE_CONTROL = "public, max-age=3600";
+
+/**
+ * Events change rarely, so Vercel's CDN keeps each feed for a year and Supabase is read only on a cache miss.
+ * After editing events, purge it with `vercel cache invalidate --tag feeds`; a deploy also starts a fresh cache.
+ */
+const FEED_CDN_CACHE_CONTROL = "max-age=31536000";
+const FEED_CACHE_TAG = "feeds";
+
 export function createCalendarFeedResponse(
   events: CalendarEvent[],
   calName: string,
@@ -148,7 +158,9 @@ export function createCalendarFeedResponse(
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
       "Content-Disposition": `inline; filename="${filename}"`,
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": FEED_CLIENT_CACHE_CONTROL,
+      "Vercel-CDN-Cache-Control": FEED_CDN_CACHE_CONTROL,
+      "Vercel-Cache-Tag": FEED_CACHE_TAG,
     },
   });
 }
