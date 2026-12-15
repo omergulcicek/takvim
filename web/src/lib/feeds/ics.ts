@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { addDays, startOfDay } from "date-fns";
 
 import { getSiteHostname, getSiteUrl } from "@/lib/site-url";
@@ -142,25 +144,56 @@ export function buildFeedFilename(categorySlugs: string[] | "all"): string {
 const FEED_CLIENT_CACHE_CONTROL = "public, max-age=3600";
 
 /**
- * Events change rarely, so Vercel's CDN keeps each feed for a year and Supabase is read only on a cache miss.
- * After editing events, purge it with `vercel cache invalidate --tag feeds`; a deploy also starts a fresh cache.
+ * Events change rarely, so Vercel's CDN keeps each feed (and each feed redirect) for a year and Supabase is read
+ * only on a cache miss. After editing events, purge it with `vercel cache invalidate --tag feeds`; a deploy also
+ * starts a fresh cache.
  */
-const FEED_CDN_CACHE_CONTROL = "max-age=31536000";
-const FEED_CACHE_TAG = "feeds";
+export const FEED_CDN_HEADERS = {
+  "Vercel-CDN-Cache-Control": "max-age=31536000",
+  "Vercel-Cache-Tag": "feeds",
+} as const;
+
+/** A permanent redirect the CDN keeps with the feeds, so a repeated legacy address never reaches the function. */
+export function createFeedRedirect(location: string): Response {
+  return new Response(null, {
+    status: 308,
+    headers: { Location: location, ...FEED_CDN_HEADERS },
+  });
+}
+
+/** Whether the client already holds this exact feed, so a body-less 304 is enough. */
+function matchesEtag(request: Request, etag: string): boolean {
+  const header = request.headers.get("If-None-Match");
+  if (!header) return false;
+  return header.split(",").some((tag) => tag.trim().replace(/^W\//, "") === etag);
+}
 
 export function createCalendarFeedResponse(
   events: CalendarEvent[],
   calName: string,
   filename: string,
+  request: Request,
 ): Response {
   const body = serializeCalendarFeed(events, calName);
+  // DTSTAMP is the generation time, so it is left out: the tag changes only when the events do.
+  const etag = `"${createHash("sha1")
+    .update(body.replace(/^DTSTAMP:.*$/gm, ""))
+    .digest("base64url")}"`;
+  const headers = {
+    "Cache-Control": FEED_CLIENT_CACHE_CONTROL,
+    ETag: etag,
+    ...FEED_CDN_HEADERS,
+  };
+
+  if (matchesEtag(request, etag)) {
+    return new Response(null, { status: 304, headers });
+  }
+
   return new Response(body, {
     headers: {
+      ...headers,
       "Content-Type": "text/calendar; charset=utf-8",
       "Content-Disposition": `inline; filename="${filename}"`,
-      "Cache-Control": FEED_CLIENT_CACHE_CONTROL,
-      "Vercel-CDN-Cache-Control": FEED_CDN_CACHE_CONTROL,
-      "Vercel-Cache-Tag": FEED_CACHE_TAG,
     },
   });
 }
