@@ -2,7 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { buildCategoryFeedResponse } from "@/lib/feeds/build-feed-response.server";
 import { normalizeCategorySlugs } from "@/lib/feeds/category-slugs";
+import { createFeedRedirect } from "@/lib/feeds/ics";
 import { fetchCategoryRows, resolveFeedSlugs } from "@/lib/feeds/load-feed-events.server";
+import { buildAllFeedPath, buildSubscribeFeedPath } from "@/lib/feeds/urls";
 
 export const Route = createFileRoute("/feeds/$")({
   server: {
@@ -11,7 +13,7 @@ export const Route = createFileRoute("/feeds/$")({
         const feedName = params._splat?.trim() ?? "";
 
         if (feedName === "all.ics") {
-          return buildCategoryFeedResponse("all");
+          return buildCategoryFeedResponse("all", request);
         }
 
         if (feedName === "subscribe.ics") {
@@ -37,10 +39,16 @@ export const Route = createFileRoute("/feeds/$")({
             slugs.length === knownSlugs.length && knownSlugs.every((slug) => slugs.includes(slug));
 
           if (isAllSelected) {
-            return buildCategoryFeedResponse("all");
+            return createFeedRedirect(buildAllFeedPath());
           }
 
-          return buildCategoryFeedResponse(slugs);
+          // One address per selection: every order and spelling of the same categories shares one cached copy.
+          const canonical = buildSubscribeFeedPath(slugs);
+          if (`${url.pathname}${url.search}` !== canonical) {
+            return createFeedRedirect(canonical);
+          }
+
+          return buildCategoryFeedResponse(slugs, request);
         }
 
         if (feedName.endsWith(".ics")) {
@@ -50,7 +58,7 @@ export const Route = createFileRoute("/feeds/$")({
             return new Response("Kategori bulunamadı.", { status: 404 });
           }
 
-          return buildCategoryFeedResponse(slugs);
+          return buildCategoryFeedResponse(slugs, request);
         }
 
         return new Response("Feed bulunamadı.", { status: 404 });

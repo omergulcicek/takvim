@@ -1,5 +1,7 @@
 import { createMiddleware, createStart } from "@tanstack/react-start";
 
+import { DEFAULT_SITE_URL } from "@/lib/site-url";
+
 /**
  * HTML belgeleri her istekte Supabase verisinden render ediliyor. Etkinlikler
  * günde birkaç kez değiştiği için belge CDN'de tutulur ve arka planda
@@ -28,6 +30,22 @@ const securityHeadersMiddleware = createMiddleware().server(async ({ next }) => 
   return result;
 });
 
+/** The project's old Vercel address. It moves to the real domain for good, so its subscribers share one cache. */
+const LEGACY_HOST = "takvim-abonelik.vercel.app";
+
+const legacyHostRedirectMiddleware = createMiddleware().server(async ({ request, next }) => {
+  const url = new URL(request.url);
+  if (url.hostname !== LEGACY_HOST) return next();
+
+  return new Response(null, {
+    status: 308,
+    headers: {
+      Location: `${DEFAULT_SITE_URL}${url.pathname}${url.search}`,
+      "Vercel-CDN-Cache-Control": "max-age=31536000",
+    },
+  });
+});
+
 export const startInstance = createStart(() => ({
-  requestMiddleware: [securityHeadersMiddleware],
+  requestMiddleware: [legacyHostRedirectMiddleware, securityHeadersMiddleware],
 }));
