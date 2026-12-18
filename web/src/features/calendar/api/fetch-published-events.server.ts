@@ -1,3 +1,4 @@
+import { withTestEvents } from "@/lib/feeds/test-feed";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 import type { EventRow } from "./events";
@@ -16,5 +17,5 @@ export async function fetchPublishedEventRows(): Promise<EventRow[]> {
     throw new Error(error.message);
   }
 
-  return data;
+  return import.meta.env.DEV ? withTestEvents(data) : data;
 }

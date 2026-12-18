@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 
+import { withTestCategory } from "@/lib/feeds/test-feed";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 import { queryKeys } from "@/features/calendar/api/query-keys";
@@ -23,7 +24,7 @@ const fetchCategories = createServerFn({ method: "GET" }).handler(async () => {
     throw new Error(error.message);
   }
 
-  return data;
+  return import.meta.env.DEV ? withTestCategory(data) : data;
 });
 
 export const categoriesQueryOptions = queryOptions({

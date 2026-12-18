@@ -1,4 +1,5 @@
 import { resolveCategorySlug } from "@/lib/feeds/category-slugs";
+import { withTestCategory } from "@/lib/feeds/test-feed";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 import type { CategoryRow } from "@/features/calendar/api/categories";
@@ -17,7 +18,7 @@ export async function fetchCategoryRows(): Promise<CategoryRow[]> {
     throw new Error(error.message);
   }
 
-  return data;
+  return import.meta.env.DEV ? withTestCategory(data) : data;
 }
 
 export async function resolveFeedSlugs(
