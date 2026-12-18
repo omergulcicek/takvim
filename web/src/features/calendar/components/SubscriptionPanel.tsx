@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ComponentType, SVGProps } from "react";
 
-import { ArrowUpRight, Check, ChevronDown, Copy, Lightbulb } from "lucide-react";
+import { ArrowUpRight, Bell, Check, ChevronDown, Copy, Lightbulb } from "lucide-react";
 import { addDays, format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { AnimatePresence, motion } from "framer-motion";
 
+import { ALARM_MINUTES } from "@/lib/feeds/alarm";
+import type { AlarmMinutes } from "@/lib/feeds/alarm";
 import {
   buildAppleSubscribeUrl,
   buildGoogleSubscribeUrl,
@@ -53,7 +55,19 @@ type SubscribeAppLink = {
   href: string;
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
   opensInBrowser: boolean;
+  /** Whether the app is known to keep reminders from a subscribed feed (Google and Outlook reportedly drop them). */
+  keepsAlarms: boolean;
 };
+
+type AlarmOption = { value: AlarmMinutes | null; label: string };
+
+const ALARM_OPTIONS: readonly AlarmOption[] = [
+  { value: null, label: "Kapalı" },
+  ...ALARM_MINUTES.map((minutes) => ({
+    value: minutes,
+    label: minutes === 60 ? "1 saat" : `${minutes} dk`,
+  })),
+];
 
 const DEFAULT_CALENDAR_NAME = "Takvim";
 const UPCOMING_LIMIT = 5;
@@ -72,6 +86,7 @@ export function SubscriptionPanel({
   const allSlugs = useMemo(() => categories.map((category) => category.slug), [categories]);
   const [copied, setCopied] = useState(false);
   const [manualUrlOpen, setManualUrlOpen] = useState(false);
+  const [alarm, setAlarm] = useState<AlarmMinutes | null>(null);
   const copiedResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Sunucu canlı adresi bilir, tarayıcı kendi adresini. İlk render ikisinde de
   // canlı adresle yapılır (hidrasyon uyuşsun), sonra tarayıcı adresine geçilir;
@@ -90,7 +105,7 @@ export function SubscriptionPanel({
 
   useEffect(() => {
     setCopied(false);
-  }, [selectedSlugs]);
+  }, [selectedSlugs, alarm]);
 
   const { groups: categoryGroups, ungrouped: ungroupedCategories } = useMemo(
     () =>
@@ -105,9 +120,23 @@ export function SubscriptionPanel({
     [allSlugs, selectedSlugs],
   );
 
+  // Reminders go only on timed events (matches); all-day days never get one, so the choice is offered only
+  // when the selection has something with a start time.
+  const hasTimedEvents = useMemo(
+    () =>
+      events.some(
+        (event) =>
+          !event.allDay &&
+          event.categories.some((category) => category.slug && selectedSlugs.has(category.slug)),
+      ),
+    [events, selectedSlugs],
+  );
+
+  const effectiveAlarm = hasTimedEvents ? alarm : null;
+
   const feedUrl = useMemo(
-    () => resolveSubscribeFeedUrl(selectedList, allSlugs, siteOrigin),
-    [selectedList, allSlugs, siteOrigin],
+    () => resolveSubscribeFeedUrl(selectedList, allSlugs, siteOrigin, effectiveAlarm),
+    [selectedList, allSlugs, siteOrigin, effectiveAlarm],
   );
 
   const selectedCategories = useMemo(
@@ -140,6 +169,7 @@ export function SubscriptionPanel({
         href: buildAppleSubscribeUrl(feedUrl),
         Icon: Apple,
         opensInBrowser: false,
+        keepsAlarms: true,
       },
       {
         id: "google",
@@ -148,6 +178,7 @@ export function SubscriptionPanel({
         href: buildGoogleSubscribeUrl(feedUrl),
         Icon: Google,
         opensInBrowser: true,
+        keepsAlarms: false,
       },
       {
         id: "outlook",
@@ -156,6 +187,7 @@ export function SubscriptionPanel({
         href: buildOutlookSubscribeUrl(feedUrl, calendarName),
         Icon: MicrosoftOutlook,
         opensInBrowser: true,
+        keepsAlarms: false,
       },
     ];
   }, [feedUrl, calendarName]);
@@ -413,6 +445,62 @@ export function SubscriptionPanel({
                 )}
               </div>
 
+              {hasTimedEvents && (
+                <fieldset className="mt-5">
+                  <legend className="flex items-center gap-1.5 text-sm font-semibold">
+                    <Bell className="size-3.5 text-brand" aria-hidden />
+                    Maç hatırlatması
+                  </legend>
+                  <p className="mt-1 text-xs text-pretty text-muted-foreground">
+                    Maç başlamadan önce telefonunuza bildirim gelsin.
+                  </p>
+                  <div className="mt-3 grid grid-cols-4 gap-1 rounded-xl bg-background/60 p-1 shadow-surface">
+                    {ALARM_OPTIONS.map((option) => {
+                      const checked = alarm === option.value;
+                      return (
+                        <label
+                          key={option.label}
+                          className={cn(
+                            "relative flex h-9 cursor-pointer items-center justify-center rounded-lg text-xs font-medium select-none",
+                            "transition-[background-color,color] duration-150 ease-out-strong",
+                            "has-focus-visible:ring-1 has-focus-visible:ring-ring",
+                            checked
+                              ? "bg-card text-foreground shadow-surface"
+                              : "text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          <input
+                            type="radio"
+                            name="feed-alarm"
+                            className="sr-only"
+                            checked={checked}
+                            onChange={() => setAlarm(option.value)}
+                          />
+                          {option.label}
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <AnimatePresence initial={false}>
+                    {alarm != null ? (
+                      <motion.p
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={collapseTransition}
+                        className="overflow-hidden text-xs text-pretty text-muted-foreground"
+                      >
+                        <span className="block pt-2.5">
+                          Hatırlatma Apple Takvim&apos;de çalışır; abone olurken{" "}
+                          <span className="text-foreground">&quot;Etkinlik Uyarıları&quot;</span>{" "}
+                          açık kalsın. Süreyi değiştirmek için yeniden abone olun.
+                        </span>
+                      </motion.p>
+                    ) : null}
+                  </AnimatePresence>
+                </fieldset>
+              )}
+
               <div className="mt-5 flex flex-col gap-2">
                 {appLinks.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-border px-4 py-5 text-center text-sm text-muted-foreground">
@@ -455,6 +543,9 @@ export function SubscriptionPanel({
                           )}
                         >
                           {app.hint}
+                          {effectiveAlarm != null &&
+                            !app.keepsAlarms &&
+                            " · hatırlatma gelmeyebilir"}
                         </span>
                       </span>
                       <ArrowUpRight

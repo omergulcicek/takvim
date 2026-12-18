@@ -16,5 +16,5 @@ export function toAbsoluteUrl(path: string, origin: string = getSiteUrl()): stri
 }
 
 export function toWebcalUrl(httpsUrl: string): string {
-  return httpsUrl.replace(/^https:\/\//i, "webcal://");
+  return httpsUrl.replace(/^https?:\/\//i, "webcal://");
 }

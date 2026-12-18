@@ -1,23 +1,40 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { buildCategoryFeedResponse } from "@/lib/feeds/build-feed-response.server";
+import { ALARM_QUERY_PARAM, parseAlarmMinutes } from "@/lib/feeds/alarm";
+import {
+  buildCategoryFeedResponse,
+  buildTestFeedResponse,
+} from "@/lib/feeds/build-feed-response.server";
 import { normalizeCategorySlugs } from "@/lib/feeds/category-slugs";
 import { createFeedRedirect } from "@/lib/feeds/ics";
 import { fetchCategoryRows, resolveFeedSlugs } from "@/lib/feeds/load-feed-events.server";
-import { buildAllFeedPath, buildSubscribeFeedPath } from "@/lib/feeds/urls";
+import { TEST_CATEGORY } from "@/lib/feeds/test-feed";
+import { buildAllFeedPath, buildCategoryFeedPath, buildSubscribeFeedPath } from "@/lib/feeds/urls";
+
+/** Whether the request already uses the one canonical address of its feed (one CDN copy per feed). */
+function isCanonical(url: URL, canonical: string): boolean {
+  return `${url.pathname}${url.search}` === canonical;
+}
 
 export const Route = createFileRoute("/feeds/$")({
   server: {
     handlers: {
       GET: async ({ params, request }) => {
         const feedName = params._splat?.trim() ?? "";
+        const url = new URL(request.url);
+        // An unknown value is dropped by the canonical redirect rather than rejected: a calendar app fails
+        // silently on an error, while a feed without reminders still works.
+        const alarm = parseAlarmMinutes(url.searchParams.get(ALARM_QUERY_PARAM));
 
         if (feedName === "all.ics") {
-          return buildCategoryFeedResponse("all", request);
+          const canonical = buildAllFeedPath(alarm);
+          if (!isCanonical(url, canonical)) {
+            return createFeedRedirect(canonical);
+          }
+          return buildCategoryFeedResponse("all", request, alarm);
         }
 
         if (feedName === "subscribe.ics") {
-          const url = new URL(request.url);
           const requested = normalizeCategorySlugs(url.searchParams.get("k"));
 
           if (requested.length === 0) {
@@ -39,16 +56,24 @@ export const Route = createFileRoute("/feeds/$")({
             slugs.length === knownSlugs.length && knownSlugs.every((slug) => slugs.includes(slug));
 
           if (isAllSelected) {
-            return createFeedRedirect(buildAllFeedPath());
+            return createFeedRedirect(buildAllFeedPath(alarm));
           }
 
           // One address per selection: every order and spelling of the same categories shares one cached copy.
-          const canonical = buildSubscribeFeedPath(slugs);
-          if (`${url.pathname}${url.search}` !== canonical) {
+          const canonical = buildSubscribeFeedPath(slugs, alarm);
+          if (!isCanonical(url, canonical)) {
             return createFeedRedirect(canonical);
           }
 
-          return buildCategoryFeedResponse(slugs, request);
+          return buildCategoryFeedResponse(slugs, request, alarm);
+        }
+
+        if (feedName === `${TEST_CATEGORY.slug}.ics`) {
+          const canonical = buildCategoryFeedPath(TEST_CATEGORY.slug, alarm);
+          if (!isCanonical(url, canonical)) {
+            return createFeedRedirect(canonical);
+          }
+          return buildTestFeedResponse(request, alarm);
         }
 
         if (feedName.endsWith(".ics")) {
@@ -58,7 +83,12 @@ export const Route = createFileRoute("/feeds/$")({
             return new Response("Kategori bulunamadı.", { status: 404 });
           }
 
-          return buildCategoryFeedResponse(slugs, request);
+          const canonical = buildCategoryFeedPath(slugs[0] ?? slug, alarm);
+          if (!isCanonical(url, canonical)) {
+            return createFeedRedirect(canonical);
+          }
+
+          return buildCategoryFeedResponse(slugs, request, alarm);
         }
 
         return new Response("Feed bulunamadı.", { status: 404 });

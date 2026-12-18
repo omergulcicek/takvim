@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 
 import { addDays, startOfDay } from "date-fns";
 
+import type { AlarmMinutes } from "@/lib/feeds/alarm";
+import { ALL_FEEDS_CACHE_TAG, FEEDS_CACHE_TAG } from "@/lib/feeds/cache-tags";
 import { getSiteHostname, getSiteUrl } from "@/lib/site-url";
 
 import type { CalendarEvent } from "@/features/calendar/components/MonthCalendar";
@@ -55,7 +57,27 @@ function buildDescription(event: CalendarEvent): string | null {
   return event.description ?? null;
 }
 
-function calendarEventToLines(event: CalendarEvent, hostname: string, dtStamp: string): string[] {
+/**
+ * A display reminder before a timed event. All-day events get none: an offset there counts back from midnight
+ * and would fire the evening before.
+ */
+function alarmToLines(event: CalendarEvent, alarm: AlarmMinutes | null): string[] {
+  if (alarm == null || event.allDay) return [];
+  return [
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${escapeIcsText(event.title)}`,
+    `TRIGGER:-PT${alarm}M`,
+    "END:VALARM",
+  ];
+}
+
+function calendarEventToLines(
+  event: CalendarEvent,
+  hostname: string,
+  dtStamp: string,
+  alarm: AlarmMinutes | null,
+): string[] {
   const lines = ["BEGIN:VEVENT"];
   lines.push(`UID:${escapeIcsText(`${event.id}@${hostname}`)}`);
   lines.push(`DTSTAMP:${dtStamp}`);
@@ -93,11 +115,16 @@ function calendarEventToLines(event: CalendarEvent, hostname: string, dtStamp: s
     lines.push(`DTEND;TZID=Europe/Istanbul:${formatIcsDateTime(event.end)}`);
   }
 
+  lines.push(...alarmToLines(event, alarm));
   lines.push("END:VEVENT");
   return lines;
 }
 
-export function serializeCalendarFeed(events: CalendarEvent[], calName: string): string {
+export function serializeCalendarFeed(
+  events: CalendarEvent[],
+  calName: string,
+  alarm: AlarmMinutes | null = null,
+): string {
   const hostname = getSiteHostname();
   const dtStamp = formatIcsUtcStamp(new Date());
   const siteUrl = getSiteUrl();
@@ -123,7 +150,7 @@ export function serializeCalendarFeed(events: CalendarEvent[], calName: string):
   ];
 
   for (const event of events) {
-    lines.push(...calendarEventToLines(event, hostname, dtStamp));
+    lines.push(...calendarEventToLines(event, hostname, dtStamp, alarm));
   }
 
   lines.push(`SOURCE:${escapeIcsText(siteUrl)}`);
@@ -145,19 +172,30 @@ const FEED_CLIENT_CACHE_CONTROL = "public, max-age=3600";
 
 /**
  * Events change rarely, so Vercel's CDN keeps each feed (and each feed redirect) for a year and Supabase is read
- * only on a cache miss. After editing events, purge it with `vercel cache invalidate --tag feeds`; a deploy also
- * starts a fresh cache.
+ * only on a cache miss. A database trigger purges the tags of the categories an edit touches (see `cache-tags.ts`);
+ * `vercel cache invalidate --tag feeds` purges every feed by hand, and a deploy also starts a fresh cache.
  */
-export const FEED_CDN_HEADERS = {
-  "Vercel-CDN-Cache-Control": "max-age=31536000",
-  "Vercel-Cache-Tag": "feeds",
-} as const;
+function feedCdnHeaders(tags: readonly string[]): Record<string, string> {
+  return {
+    "Vercel-CDN-Cache-Control": "max-age=31536000",
+    "Vercel-Cache-Tag": tags.join(","),
+  };
+}
+
+/** `cacheTags: null` keeps a feed out of every cache (the test feed changes with the clock). */
+function feedCacheHeaders(cacheTags: readonly string[] | null): Record<string, string> {
+  if (cacheTags == null) {
+    return { "Cache-Control": "no-store", "Vercel-CDN-Cache-Control": "no-store" };
+  }
+  return { "Cache-Control": FEED_CLIENT_CACHE_CONTROL, ...feedCdnHeaders(cacheTags) };
+}
 
 /** A permanent redirect the CDN keeps with the feeds, so a repeated legacy address never reaches the function. */
 export function createFeedRedirect(location: string): Response {
   return new Response(null, {
     status: 308,
-    headers: { Location: location, ...FEED_CDN_HEADERS },
+    // Where a selection redirects depends on the category list, which every purge covers through `feed-all`.
+    headers: { Location: location, ...feedCdnHeaders([FEEDS_CACHE_TAG, ALL_FEEDS_CACHE_TAG]) },
   });
 }
 
@@ -173,17 +211,15 @@ export function createCalendarFeedResponse(
   calName: string,
   filename: string,
   request: Request,
+  cacheTags: readonly string[] | null,
+  alarm: AlarmMinutes | null = null,
 ): Response {
-  const body = serializeCalendarFeed(events, calName);
+  const body = serializeCalendarFeed(events, calName, alarm);
   // DTSTAMP is the generation time, so it is left out: the tag changes only when the events do.
   const etag = `"${createHash("sha1")
     .update(body.replace(/^DTSTAMP:.*$/gm, ""))
     .digest("base64url")}"`;
-  const headers = {
-    "Cache-Control": FEED_CLIENT_CACHE_CONTROL,
-    ETag: etag,
-    ...FEED_CDN_HEADERS,
-  };
+  const headers = { ETag: etag, ...feedCacheHeaders(cacheTags) };
 
   if (matchesEtag(request, etag)) {
     return new Response(null, { status: 304, headers });
