@@ -25,6 +25,7 @@ import { Apple } from "@/components/ui/svgs/apple";
 import { Google } from "@/components/ui/svgs/google";
 import { MicrosoftOutlook } from "@/components/ui/svgs/microsoftOutlook";
 import type { CategoryRow } from "@/features/calendar/api/categories";
+import { AppleAlarmGuideDialog } from "@/features/calendar/components/AppleAlarmGuideDialog";
 import type { CalendarEvent } from "@/features/calendar/components/MonthCalendar";
 import {
   SECTION_DESC_CLASS,
@@ -61,12 +62,13 @@ type SubscribeAppLink = {
 
 type AlarmOption = { value: AlarmMinutes | null; label: string };
 
+function alarmLabel(minutes: AlarmMinutes): string {
+  return minutes === 60 ? "1 saat" : `${minutes} dk`;
+}
+
 const ALARM_OPTIONS: readonly AlarmOption[] = [
   { value: null, label: "Kapalı" },
-  ...ALARM_MINUTES.map((minutes) => ({
-    value: minutes,
-    label: minutes === 60 ? "1 saat" : `${minutes} dk`,
-  })),
+  ...ALARM_MINUTES.map((minutes) => ({ value: minutes, label: alarmLabel(minutes) })),
 ];
 
 const DEFAULT_CALENDAR_NAME = "Takvim";
@@ -87,6 +89,7 @@ export function SubscriptionPanel({
   const [copied, setCopied] = useState(false);
   const [manualUrlOpen, setManualUrlOpen] = useState(false);
   const [alarm, setAlarm] = useState<AlarmMinutes | null>(null);
+  const [alarmGuideOpen, setAlarmGuideOpen] = useState(false);
   const copiedResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Sunucu canlı adresi bilir, tarayıcı kendi adresini. İlk render ikisinde de
   // canlı adresle yapılır (hidrasyon uyuşsun), sonra tarayıcı adresine geçilir;
@@ -191,6 +194,8 @@ export function SubscriptionPanel({
       },
     ];
   }, [feedUrl, calendarName]);
+
+  const appleLink = appLinks.find((app) => app.id === "apple");
 
   const allSelected = selectedList.length === allSlugs.length && allSlugs.length > 0;
   const noneSelected = selectedList.length === 0;
@@ -491,9 +496,10 @@ export function SubscriptionPanel({
                         className="overflow-hidden text-xs text-pretty text-muted-foreground"
                       >
                         <span className="block pt-2.5">
-                          Hatırlatma Apple Takvim&apos;de çalışır; abone olurken{" "}
-                          <span className="text-foreground">&quot;Etkinlik Uyarıları&quot;</span>{" "}
-                          açık kalsın. Süreyi değiştirmek için yeniden abone olun.
+                          Hatırlatma Apple Takvim&apos;de çalışır. Abone olurken Abonelik
+                          Ayrıntıları&apos;nda{" "}
+                          <span className="text-foreground">&quot;Uyarıları Sil&quot;</span> kapalı
+                          olsun. Süreyi değiştirmek için yeniden abone olun.
                         </span>
                       </motion.p>
                     ) : null}
@@ -513,6 +519,13 @@ export function SubscriptionPanel({
                       href={app.href}
                       target={app.opensInBrowser ? "_blank" : undefined}
                       rel={app.opensInBrowser ? "noreferrer" : undefined}
+                      onClick={(clickEvent) => {
+                        // Apple'ın abonelik ekranı uyarıları silebilir; site o ekranda görünmediği için adımı önceden anlatıyoruz.
+                        if (app.id === "apple" && effectiveAlarm != null) {
+                          clickEvent.preventDefault();
+                          setAlarmGuideOpen(true);
+                        }
+                      }}
                       className={cn(
                         "group flex h-14 items-center gap-3 rounded-2xl px-4 transition-[background-color,transform,box-shadow] duration-150 ease-out-strong active:scale-[0.985]",
                         index === 0
@@ -617,6 +630,14 @@ export function SubscriptionPanel({
           </div>
         </aside>
       </div>
+      {appleLink && effectiveAlarm != null && (
+        <AppleAlarmGuideDialog
+          open={alarmGuideOpen}
+          onOpenChange={setAlarmGuideOpen}
+          subscribeHref={appleLink.href}
+          alarmLabel={alarmLabel(effectiveAlarm)}
+        />
+      )}
     </section>
   );
 }
