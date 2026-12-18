@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SiteDotwebmanifestRouteImport } from './routes/site[.]webmanifest'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ApiFeedCachePurgeRouteImport } from './routes/api/feed-cache-purge'
 import { Route as FeedsSplatRouteImport } from './routes/feeds/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFeedCachePurgeRoute = ApiFeedCachePurgeRouteImport.update({
+  id: '/api/feed-cache-purge',
+  path: '/api/feed-cache-purge',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeedsSplatRoute = FeedsSplatRouteImport.update({
   id: '/feeds/$',
   path: '/feeds/$',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/site.webmanifest': typeof SiteDotwebmanifestRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/feed-cache-purge': typeof ApiFeedCachePurgeRoute
   '/feeds/$': typeof FeedsSplatRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/site.webmanifest': typeof SiteDotwebmanifestRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/feed-cache-purge': typeof ApiFeedCachePurgeRoute
   '/feeds/$': typeof FeedsSplatRoute
 }
 export interface FileRoutesById {
@@ -61,20 +69,33 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/site.webmanifest': typeof SiteDotwebmanifestRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/feed-cache-purge': typeof ApiFeedCachePurgeRoute
   '/feeds/$': typeof FeedsSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/robots.txt' | '/site.webmanifest' | '/sitemap.xml' | '/feeds/$'
+    | '/'
+    | '/robots.txt'
+    | '/site.webmanifest'
+    | '/sitemap.xml'
+    | '/api/feed-cache-purge'
+    | '/feeds/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/robots.txt' | '/site.webmanifest' | '/sitemap.xml' | '/feeds/$'
+  to:
+    | '/'
+    | '/robots.txt'
+    | '/site.webmanifest'
+    | '/sitemap.xml'
+    | '/api/feed-cache-purge'
+    | '/feeds/$'
   id:
     | '__root__'
     | '/'
     | '/robots.txt'
     | '/site.webmanifest'
     | '/sitemap.xml'
+    | '/api/feed-cache-purge'
     | '/feeds/$'
   fileRoutesById: FileRoutesById
 }
@@ -83,6 +104,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SiteDotwebmanifestRoute: typeof SiteDotwebmanifestRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiFeedCachePurgeRoute: typeof ApiFeedCachePurgeRoute
   FeedsSplatRoute: typeof FeedsSplatRoute
 }
 
@@ -116,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/feed-cache-purge': {
+      id: '/api/feed-cache-purge'
+      path: '/api/feed-cache-purge'
+      fullPath: '/api/feed-cache-purge'
+      preLoaderRoute: typeof ApiFeedCachePurgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/feeds/$': {
       id: '/feeds/$'
       path: '/feeds/$'
@@ -131,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SiteDotwebmanifestRoute: SiteDotwebmanifestRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiFeedCachePurgeRoute: ApiFeedCachePurgeRoute,
   FeedsSplatRoute: FeedsSplatRoute,
 }
 export const routeTree = rootRouteImport

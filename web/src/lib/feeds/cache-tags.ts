@@ -1,6 +1,6 @@
 /**
  * CDN cache tags for the calendar feeds. A feed carries one tag per category it contains, so editing a category's
- * events purges only the feeds that include it. The database trigger `takvim.queue_feed_cache_purge` builds the same
+ * events purges only the feeds that include it. The database triggers (`takvim.enqueue_feed_cache_tags`) build the same
  * names; keep both in step.
  */
 export const FEEDS_CACHE_TAG = "feeds";

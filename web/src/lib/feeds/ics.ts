@@ -172,7 +172,7 @@ const FEED_CLIENT_CACHE_CONTROL = "public, max-age=3600";
 
 /**
  * Events change rarely, so Vercel's CDN keeps each feed (and each feed redirect) for a year and Supabase is read
- * only on a cache miss. A database trigger purges the tags of the categories an edit touches (see `cache-tags.ts`);
+ * only on a cache miss. After an edit, database triggers call `/api/feed-cache-purge`, which purges the tags of the touched categories (see `cache-tags.ts`);
  * `vercel cache invalidate --tag feeds` purges every feed by hand, and a deploy also starts a fresh cache.
  */
 function feedCdnHeaders(tags: readonly string[]): Record<string, string> {
