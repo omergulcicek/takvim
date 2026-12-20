@@ -11,9 +11,29 @@ SQL ve kategori kuralları: [`event-data-rules.md`](./event-data-rules.md).
 | `BUGUN` | Koşunun çalıştığı günün Europe/Istanbul tarihi (`YYYY-MM-DD`)    |
 | Proje   | apps — `ieqzwanwsikryweutnvk`, tablolar `takvim` şemasında       |
 | Pencere | `BUGUN` → `BUGUN + 14 gün`                                       |
-| Kapsam  | Kategorilerde tanımlı takımlar. Lig Kupası ve Türkiye Kupası yok |
+| Kapsam  | Aşağıdaki **Takım listesi**. Liste dışı takım maçı eklenmez. Lig Kupası ve Türkiye Kupası yok |
 
 Yalnızca `INSERT` ve `UPDATE`. Silme yok.
+
+## Takım listesi (kapsam)
+
+**Kapsam kategori/lig değil, takımdır.** Bir ligin kategorisi olması o ligin tüm maçlarının eklenmesi demek değildir. Bir maç yalnızca aşağıdaki kuralı sağlıyorsa eklenir; sağlamıyorsa eklenmez, skoru da yazılmaz.
+
+| Kategori / yarışma | Maç eklenir, eğer                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| Süper Lig          | Taraflardan biri Galatasaray, Fenerbahçe, Beşiktaş veya Trabzonspor                                    |
+| Premier Lig        | Taraflardan biri Arsenal, Liverpool, Manchester City, Manchester United, Tottenham veya Chelsea       |
+| La Liga            | Taraflardan biri Barcelona veya Real Madrid                                                            |
+| Serie A            | **İki taraf da** Inter, Juventus, Milan, Napoli veya Roma (UCL-only kulüpler)                          |
+| Şampiyonlar Ligi   | Taraflardan biri yukarıdaki kulüplerden biri (Bayern Münih ve Paris Saint-Germain dahil)              |
+| Avrupa Ligi        | Taraflardan biri Galatasaray, Fenerbahçe, Beşiktaş veya Trabzonspor                                    |
+| Millî Takımlar     | Taraflardan biri İspanya, Fransa, İngiltere, Portekiz, Almanya, Türkiye, Arjantin veya Brezilya       |
+
+- **Kontrol adımı:** Ekleme migration'ını yazmadan önce her maçın en az bir tarafını bu tabloya karşı kontrol et. Tabloya uymayan maçı sessizce eleme: logda "kapsam dışı" olarak say.
+- **Mevcut kayıtlara uyma yasağı:** Veritabanında liste dışı takımın maçı varsa bu, onu eklemek için gerekçe değildir. Kural bu tablodur, mevcut düzen değil.
+- **Sonuç adımında da geçerli:** Adım 1 yalnızca bu tabloya uyan maçlar için skor yazar. Kapsam dışı skorsuz maç görürsen skor yazma, logda "kapsam dışı, silinmeli" olarak işaretle.
+- **Silme yok:** Kapsam dışı kayıtları bu runbook silmez. Bulursan logda listele, kullanıcı karar verir.
+- Takım listesi değişecekse yalnızca bu bölümde ve `docs/MEMORIES.md`'de değişir.
 
 ---
 
