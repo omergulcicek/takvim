@@ -1,41 +1,53 @@
-import { useId } from "react";
 import type { SVGProps } from "react";
 
 import { cn } from "@/lib/utils";
 
 /**
- * Projenin işareti: saatli maarif takviminden bir yaprak. Kırmızı başlık, iki
- * halka ve kıvrılmış sağ alt köşe; köşe "yaprağı kopar, yarın gelsin" fikrini
- * taşır. Renkler sabittir çünkü site tek (koyu) temalıdır; `public/favicon.svg`
- * ile birebir aynı geometriyi kullanır.
+ * The hero's planner seen from the front: a white page with a few of its stickers. The tiles repeat
+ * `stickers.constants.tsx`. `public/favicon.svg` is the same page without the drawings, for 16px tabs.
  */
-const CalendarMark = ({ className, ...props }: SVGProps<SVGSVGElement>) => {
-  const clipId = useId();
-  const foldId = useId();
-
+export function CalendarMark({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg {...props} className={cn("size-6", className)} viewBox="0 0 32 32" fill="none">
-      <defs>
-        <linearGradient id={foldId} x1="22" y1="22" x2="27" y2="27" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#C9BB9E" />
-          <stop offset="1" stopColor="#EDE4D2" />
-        </linearGradient>
-        <clipPath id={clipId}>
-          <path d="M4 12a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v9l-7 7H10a6 6 0 0 1-6-6V12Z" />
-        </clipPath>
-      </defs>
-      <path d="M4 12a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v9l-7 7H10a6 6 0 0 1-6-6V12Z" fill="#F5EFE2" />
-      <rect x="0" y="0" width="32" height="14" fill="#E5483B" clipPath={`url(#${clipId})`} />
-      <path d="M28 21l-7 7" stroke="#2B2420" strokeOpacity="0.18" strokeWidth="1.2" />
-      <path d="M28 21h-4a3 3 0 0 0-3 3v4l7-7Z" fill={`url(#${foldId})`} />
-      <rect x="9" y="17.5" width="11" height="2.6" rx="1.3" fill="#2B2420" />
-      <rect x="9" y="22.2" width="6.5" height="2.6" rx="1.3" fill="#2B2420" fillOpacity="0.35" />
-      <rect x="9.5" y="2.5" width="3" height="7" rx="1.5" fill="#F5EFE2" />
-      <rect x="19.5" y="2.5" width="3" height="7" rx="1.5" fill="#F5EFE2" />
-      <rect x="9.5" y="7" width="3" height="2.5" rx="1.25" fill="#B8352B" />
-      <rect x="19.5" y="7" width="3" height="2.5" rx="1.25" fill="#B8352B" />
+      <rect x="1.5" y="6" width="29" height="24.6" rx="6" fill="#E5382B" />
+      <rect x="1.5" y="4.5" width="29" height="25" rx="6" fill="#CFCAC0" />
+      <rect x="1.5" y="3.5" width="29" height="25" rx="6" fill="#FDFCF9" />
+      <g transform="translate(4.7 9.9) scale(.275)">
+        <rect width="24" height="24" rx="6.7" fill="#3A3F96" />
+        <path d="M17.6 14.9A7.3 7.3 0 1 1 11 4.8a6 6 0 0 0 6.6 10.1Z" fill="#FFD56B" />
+      </g>
+      <circle cx="16" cy="13.2" r="1.4" fill="#2B2523" />
+      <g transform="translate(20.7 9.9) scale(.275)">
+        <rect width="24" height="24" rx="6.7" fill="#F7AE36" />
+        <path d="M19.6 4.4c-7.3.3-12.3 4.3-12.8 11.3 6.8.3 11.9-3.8 12.8-11.3Z" fill="#fff" />
+        <path
+          d="M4.8 19.2c1.7-4.7 5.1-8.5 9.9-10.8"
+          stroke="#7A4300"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      </g>
+      <circle cx="8" cy="21.2" r="1.4" fill="#2B2523" />
+      <g transform="translate(12.7 17.9) scale(.275)">
+        <rect width="24" height="24" rx="6.7" fill="#97795B" />
+        <path
+          d="M5 19V6.8h2.6v2.1h2.8V6.8h3.2v2.1h2.8V6.8H19V19h-4.7v-3a2.3 2.3 0 0 0-4.6 0v3Z"
+          fill="#FFF6E6"
+        />
+      </g>
+      <g transform="translate(20.7 17.9) scale(.275)">
+        <rect width="24" height="24" rx="6.7" fill="#DC2626" />
+        <path
+          d="M14.39 14.90A5.6 5.6 0 1 1 14.39 9.10A4.5 4.5 0 1 0 14.39 14.90ZM13.70 12.00L15.57 11.39L15.57 9.43L16.72 11.02L18.58 10.41L17.43 12.00L18.58 13.59L16.72 12.98L15.57 14.57L15.57 12.61Z"
+          fill="#fff"
+        />
+      </g>
+      <circle cx="8" cy="6.4" r="1.5" fill="#2B2523" />
+      <rect x="7.1" y=".8" width="1.8" height="6" rx=".9" fill="#AEB3BA" />
+      <circle cx="16" cy="6.4" r="1.5" fill="#2B2523" />
+      <rect x="15.1" y=".8" width="1.8" height="6" rx=".9" fill="#AEB3BA" />
+      <circle cx="24" cy="6.4" r="1.5" fill="#2B2523" />
+      <rect x="23.1" y=".8" width="1.8" height="6" rx=".9" fill="#AEB3BA" />
     </svg>
   );
-};
-
-export { CalendarMark };
+}
