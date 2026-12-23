@@ -8,7 +8,7 @@ export function NotFound() {
       <p className="text-sm font-medium text-muted-foreground">404</p>
       <h1 className="text-2xl font-semibold tracking-tight">Sayfa bulunamadı</h1>
       <p className="max-w-md text-sm text-muted-foreground">
-        Aradığınız sayfa yok veya taşınmış olabilir.
+        Aradığın sayfa yok ya da taşınmış olabilir.
       </p>
       <Button asChild>
         <Link to="/">Ana sayfa</Link>

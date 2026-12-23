@@ -8,12 +8,14 @@ const siteUrl = getSiteUrl();
 export const siteConfig: SiteConfig = {
   name: env.VITE_APP_NAME,
   description:
-    "Kandiller, bayramlar, derbiler ve tarihte bugün; telefonunuzun takviminde. Bir kez abone olun, Apple, Google veya Outlook takviminiz kendini doldursun.",
+    "Ücretsiz takvim aboneliği. Dini günleri, maçları ve yıl dönümlerini seç, Apple, Google ya da Outlook takvimine eklensin. Yenileri kendiliğinden gelir.",
   url: siteUrl,
   ogImage: `${siteUrl}/og.png`,
   links: {
     github: "https://github.com/omergulcicek/takvim",
-    twitter: "https://omergulcicek.com/",
+    twitter: "https://x.com/omergulcicek",
+    linkedin: "https://www.linkedin.com/in/omergulcicek",
+    email: "iletisim@omergulcicek.com",
     buyMeACoffee: "https://buymeacoffee.com/omergulcicek",
   },
 };
