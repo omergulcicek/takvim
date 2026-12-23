@@ -44,5 +44,3 @@ Her takvimin bir `.ics` adresi var. Anahtar ya da kayıt gerekmez.
 ## Geri bildirim
 
 Eksik bir gün ya da hata gördüysen [konu aç](https://github.com/omergulcicek/takvim/issues/new) ya da [siteden bana yaz](https://takvim.omergulcicek.com/#geri-bildirim).
-
-Projeyi bilgisayarında çalıştırmak için [`web/README.md`](./web/README.md) dosyasına bak.

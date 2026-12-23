@@ -44,5 +44,3 @@ Every calendar has an `.ics` address. No key or sign-up needed.
 ## Feedback
 
 Found a missing day or a mistake? [Open an issue](https://github.com/omergulcicek/takvim/issues/new) or [write to me from the site](https://takvim.omergulcicek.com/#geri-bildirim).
-
-To run the project on your computer, see [`web/README.md`](./web/README.md).
