@@ -1,45 +1,48 @@
-# Takvim Aboneliği
+# Takvim
 
 [English](./README.md) | **Türkçe**
 
-![Takvim önizleme](./web/public/readme-video.gif)
+Dini günleri, yıl dönümlerini ve maçları kullandığın takvime ekleyen ücretsiz abonelik. Üyelik ve reklam yok.
 
-[takvim.omergulcicek.com](https://takvim.omergulcicek.com)
+**[takvim.omergulcicek.com](https://takvim.omergulcicek.com)**
 
-İlgilendiğiniz günleri, maçları ve yıl dönümlerini Apple, Google veya Outlook takviminize abone olarak ekleyin. Etkinlikler kaynak güncellendikçe otomatik yenilenir; dosya indirmenize gerek yoktur.
+[![Kategoriler seçiliyor, günleri ajandaya çıkartma olarak yerleşiyor](./web/public/readme-video.gif)](https://takvim.omergulcicek.com)
 
-Sitede aylık bir önizleme takvimi bulunur. Kategorileri seçip abonelik bağlantısını kopyalayarak takvim uygulamanıza eklersiniz. Ayrı renklerle görmek istiyorsanız her kategoriye tek tek abone olun; hepsini bir kerede eklerseniz tek takvim ve tek renk oluşur.
+## Nasıl çalışır
 
-## Takvim kategorileri
+1. Sitede istediğin takvimleri seç.
+2. Apple Takvim, Google Takvim ya da Outlook düğmesine bas.
+3. Yeni günler ve maç skorları kendiliğinden gelir.
 
-### Din ve İnanç
+Google Takvim'e bilgisayardan eklemen gerekir, telefonuna da gelir. Her takvimi ayrı renkte görmek istersen tek tek abone ol.
 
-- **Dini Günler** — Kandiller, bayramlar ve mübarek geceler
-- **İslam Tarihi** — İslam tarihindeki önemli günler ve yıl dönümleri
-- **Önemli Şahsiyetler** — Alimler, düşünürler, devlet adamları ve toplumsal liderlerin doğum / vefat yıl dönümleri
+## Takvimler
 
-### Kültür ve Edebiyat
+| Takvim | İçinde ne var |
+| --- | --- |
+| Dini Günler | Kandiller, bayramlar ve mübarek geceler |
+| Milli ve Kültürel Günler | Resmî günler, kültürel bayramlar ve farkındalık haftaları |
+| Tarihî Olaylar | Savaşlar, fetihler, kuşatmalar ve anma günleri |
+| Türk Edebiyatı | Yazar ve eser yıl dönümleri |
+| İslam Tarihi | Önemli günler ve yıl dönümleri |
+| Önemli Şahsiyetler | Âlimlerin, düşünürlerin ve devlet adamlarının doğum ve vefat yıl dönümleri |
+| Beşiktaş, Fenerbahçe, Galatasaray, Trabzonspor | Süper Lig ve Avrupa maçları |
+| Millî Takımlar | Türkiye, İspanya, Fransa, İngiltere, Portekiz, Almanya, Arjantin ve Brezilya |
+| Şampiyonlar Ligi, Premier Lig, La Liga, Serie A | Takip edilen kulüplerin maçları |
 
-- **Milli ve Kültürel Günler** — Resmî günler, kültürel bayramlar ve farkındalık haftaları
-- **Türk Edebiyatı** — Edebiyatımızdan yazar ve eser yıl dönümleri
+## Kendi uygulamanda kullan
 
-### Tarih
+Her takvimin bir `.ics` adresi var. Anahtar ya da kayıt gerekmez.
 
-- **Tarihî Olaylar** — Savaşlar, fetihler, kuşatmalar; trajediler, soykırımlar ve anma günleri
+| Adres | Ne verir |
+| --- | --- |
+| `/feeds/all.ics` | Bütün takvimler |
+| `/feeds/dini-gunler.ics` | Tek takvim |
+| `/feeds/subscribe.ics?k=dini-gunler,galatasaray` | Seçtiklerin |
+| `/feeds/galatasaray.ics?alarm=30` | Maçtan 15, 30 ya da 60 dakika önce hatırlatma |
 
-### Futbol
+## Geri bildirim
 
-- **Beşiktaş**, **Fenerbahçe**, **Galatasaray**, **Trabzonspor** — Süper Lig ve Avrupa maçları (Şampiyonlar Ligi, Avrupa Ligi, Konferans Ligi)
-- **Şampiyonlar Ligi** — Takip edilen kulüplerin UEFA Şampiyonlar Ligi maçları
-- **Premier Lig** — Takip edilen kulüplerin Premier Lig maçları
-- **La Liga** — Barcelona ve Real Madrid'in La Liga maçları
-- **Serie A** — Inter, Juventus, Milan, Napoli ve Roma'nın birbirine karşı oynadığı Serie A maçları
-- **Millî Takımlar** — Türkiye, İspanya, Fransa, İngiltere, Portekiz, Almanya, Arjantin ve Brezilya'nın Dünya Kupası, Uluslar Ligi, Avrupa Şampiyonası, Copa América maçları ve Türkiye hazırlık maçları
+Eksik bir gün ya da hata gördüysen [konu aç](https://github.com/omergulcicek/takvim/issues/new) ya da [siteden bana yaz](https://takvim.omergulcicek.com/#geri-bildirim).
 
-## Nasıl kullanılır?
-
-1. Sitede istediğiniz kategorileri seçin.
-2. Abonelik bağlantısını kopyalayın.
-3. Apple Takvim, Google Takvim veya Outlook’ta abonelik olarak ekleyin.
-
-Adım adım anlatım sitedeki “Nasıl eklerim?” bölümünde yer alır.
+Projeyi bilgisayarında çalıştırmak için [`web/README.md`](./web/README.md) dosyasına bak.

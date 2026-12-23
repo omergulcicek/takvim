@@ -1,45 +1,48 @@
-# Calendar Subscription
+# Takvim
 
 **English** | [Türkçe](./README.tr.md)
 
-![Calendar preview](./web/public/readme-video.gif)
+A free calendar subscription for Turkish religious days, anniversaries and football matches. No account, no ads. The site and the events are in Turkish.
 
-[takvim.omergulcicek.com](https://takvim.omergulcicek.com)
+**[takvim.omergulcicek.com](https://takvim.omergulcicek.com)**
 
-Free, open-source calendar subscription platform offering curated multi-category event feeds. Subscribe to the days, matches, and anniversaries you care about in Apple, Google, or Outlook Calendar. Events refresh automatically as sources update — no file downloads needed.
+[![Picking categories on the site fills a desk calendar with their stickers](./web/public/readme-video.gif)](https://takvim.omergulcicek.com)
 
-The site includes a monthly calendar preview. Select categories, copy the subscription link, and add it to your calendar app. Subscribe to each category separately if you want distinct colors; combining them creates a single calendar with one color.
+## How it works
 
-## Calendar categories
+1. Pick the calendars you want on the site.
+2. Press the Apple Calendar, Google Calendar or Outlook button.
+3. New days and match scores arrive on their own.
 
-### Religion & Faith
+Google Calendar has to be added from a computer, then it shows up on your phone too. To see each calendar in its own color, subscribe to them one by one.
 
-- **Religious Days** — Kandils, festivals, and holy nights
-- **Islamic History** — Key dates and anniversaries in Islamic history
-- **Notable Figures** — Birth and death anniversaries of scholars, thinkers, statesmen, and community leaders
+## Calendars
 
-### Culture & Literature
+| Calendar | What's in it |
+| --- | --- |
+| Religious days | Kandils, religious holidays and holy nights |
+| National and cultural days | Official days, cultural festivals and awareness weeks |
+| Historical events | Wars, conquests, sieges and remembrance days |
+| Turkish literature | Anniversaries of authors and their works |
+| Islamic history | Key dates and anniversaries |
+| Notable figures | Birth and death anniversaries of scholars, thinkers and statesmen |
+| Beşiktaş, Fenerbahçe, Galatasaray, Trabzonspor | Süper Lig and European matches |
+| National teams | Türkiye, Spain, France, England, Portugal, Germany, Argentina and Brazil |
+| Champions League, Premier League, La Liga, Serie A | Matches of the clubs it follows |
 
-- **National & Cultural Days** — Official days, cultural festivals, and awareness weeks
-- **Turkish Literature** — Author and work anniversaries from Turkish literature
+## Use it in your own app
 
-### History
+Every calendar has an `.ics` address. No key or sign-up needed.
 
-- **Historical Events** — Wars, conquests, sieges; tragedies, genocides, and remembrance days
+| Address | Returns |
+| --- | --- |
+| `/feeds/all.ics` | Every calendar |
+| `/feeds/dini-gunler.ics` | One calendar |
+| `/feeds/subscribe.ics?k=dini-gunler,galatasaray` | The ones you pick |
+| `/feeds/galatasaray.ics?alarm=30` | A reminder 15, 30 or 60 minutes before each match |
 
-### Football
+## Feedback
 
-- **Beşiktaş**, **Fenerbahçe**, **Galatasaray**, **Trabzonspor** — Süper Lig and European matches (Champions League, Europa League, Conference League)
-- **Champions League** — UEFA Champions League matches of tracked clubs
-- **Premier League** — Premier League matches of tracked clubs
-- **La Liga** — La Liga matches of Barcelona and Real Madrid
-- **Serie A** — Serie A matches between Inter, Juventus, Milan, Napoli and Roma
-- **National Teams** — Matches of Türkiye, Spain, France, England, Portugal, Germany, Argentina and Brazil (World Cup, Nations League, European Championship, Copa América, and Türkiye friendlies)
+Found a missing day or a mistake? [Open an issue](https://github.com/omergulcicek/takvim/issues/new) or [write to me from the site](https://takvim.omergulcicek.com/#geri-bildirim).
 
-## How to use
-
-1. Select the categories you want on the site.
-2. Copy the subscription link.
-3. Add it as a subscription in Apple Calendar, Google Calendar, or Outlook.
-
-Step-by-step instructions are in the “How do I add it?” section on the site.
+To run the project on your computer, see [`web/README.md`](./web/README.md).
