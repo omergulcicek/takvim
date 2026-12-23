@@ -6,7 +6,7 @@ import type { AlarmMinutes } from "@/lib/feeds/alarm";
 import { ALL_FEEDS_CACHE_TAG, FEEDS_CACHE_TAG } from "@/lib/feeds/cache-tags";
 import { getSiteHostname, getSiteUrl } from "@/lib/site-url";
 
-import type { CalendarEvent } from "@/features/calendar/components/MonthCalendar";
+import type { CalendarEvent } from "@/features/calendar/types/calendar-event.types";
 
 function escapeIcsText(value: string): string {
   return value

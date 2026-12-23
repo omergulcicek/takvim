@@ -1,0 +1,514 @@
+/*
+ * The planner. `.planner` is a size container and `.planner-body` sets its font size from the
+ * container's width, so everything inside is in `em` and scales with it.
+ */
+@layer components {
+  .sticker {
+    display: block;
+    border-radius: 28%;
+    box-shadow:
+      0 0.18em 0.35em oklch(0 0 0 / 0.22),
+      inset 0 0 0 0.04em oklch(1 0 0 / 0.25);
+  }
+
+  .planner {
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  .planner-body {
+    position: relative;
+    width: 16.6em;
+    height: 14.6em;
+    /* 21em leaves room for the back leg on the right; the page moves left to make up for it. */
+    margin: 1em auto 2em;
+    left: -1.6em;
+    color: var(--paper-ink);
+    font-size: calc(100cqi / 21);
+    perspective: 76em;
+
+    /* The first stickers wait for the front cover to open. */
+    --sticker-wait: 80ms;
+
+    &[data-intro] {
+      --sticker-wait: 1000ms;
+    }
+  }
+
+  /*
+   * A desk calendar standing on two open legs, in one 3D space. Read the transform from the right:
+   * the front leans back, then the table is seen from the left and a little from above.
+   * No opacity, filter or overflow on the scene or on a leaf: each of them would flatten it.
+   */
+  .planner-scene {
+    position: absolute;
+    inset: 0;
+    transform: rotateX(-9deg) rotateY(-27deg) rotateX(13deg);
+    transform-style: preserve-3d;
+
+    > * {
+      position: absolute;
+    }
+  }
+
+  /* Lies on the table: -103deg is flat once the 13deg lean of the front is added. */
+  .planner-shadow {
+    top: 15.2em;
+    right: -1em;
+    left: -0.6em;
+    height: 12em;
+    border-radius: 1em;
+    background: oklch(0 0 0 / 0.7);
+    filter: blur(0.7em);
+    transform: translateZ(1em) rotateX(-103deg);
+    transform-origin: top;
+  }
+
+  /* The back leg. We look at its inner side, so it sits in the shade of the front. */
+  .planner-leg {
+    top: -0.1em;
+    right: -0.05em;
+    left: -0.05em;
+    height: 15.4em;
+    border-radius: 0.6em 0.6em 1.4em 1.4em;
+    background: linear-gradient(
+      color-mix(in oklch, var(--brand-strong), black 55%),
+      color-mix(in oklch, var(--brand-strong), black 15%)
+    );
+    transform: translateZ(-2.6em) rotateX(-33deg);
+    transform-origin: top;
+  }
+
+  .planner-cover {
+    inset: -0.4em -0.45em -0.7em;
+    border-radius: 1.4em;
+    background: linear-gradient(170deg, var(--brand), var(--brand-strong) 70%);
+    box-shadow:
+      inset 0 0.06em 0 oklch(1 0 0 / 0.3),
+      inset 0 -0.12em 0 oklch(0 0 0 / 0.2);
+    transform: translateZ(-2.4em);
+  }
+
+  /* The months to come, one below the other in the dark. */
+  .planner-sheet {
+    inset: 0;
+    border-radius: 1.1em;
+    background: oklch(calc(0.96 - var(--sheet) * 0.05) 0.008 85);
+    box-shadow: inset 0 0 0 0.05em oklch(0 0 0 / 0.22);
+    transform: translate3d(
+      calc(var(--sheet) * 0.06em),
+      calc(var(--sheet) * 0.12em),
+      calc(var(--sheet) * -0.5em)
+    );
+  }
+
+  /* The months already turned over, hanging on the back leg. The pile grows with the first turn. */
+  .planner-turned {
+    inset: 0;
+    border-radius: 1.1em;
+    background: oklch(0.8 0.01 85);
+    transform: translateZ(-3.1em) rotateX(-33deg);
+    transform-origin: top;
+    transform-style: preserve-3d;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: oklch(0.88 0.008 85);
+      transform: translateZ(-0.45em);
+    }
+
+    &[data-shown]::before {
+      transform: translateZ(-0.9em);
+    }
+  }
+
+  .planner-leaf {
+    inset: 0;
+    transform-origin: top;
+    transform-style: preserve-3d;
+  }
+
+  /* Going back, the stickers wait for the page to come down (`page-turn.ts`). */
+  .planner-leaf[data-returning] {
+    --sticker-wait: 1150ms;
+  }
+
+  .planner-back,
+  .planner-front-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 1.1em;
+    background: linear-gradient(oklch(0.82 0.01 85), oklch(0.93 0.006 85));
+    transform: rotateX(180deg);
+    backface-visibility: hidden;
+  }
+
+  /* Only on the first load: the closed cover, which opens the way the pages turn. */
+  .planner-front {
+    display: none;
+    inset: -0.1em;
+    transform-origin: top;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+
+  .planner-front-face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: calc(1.2em / 3.4);
+    background: linear-gradient(170deg, var(--brand), var(--brand-strong) 70%);
+    box-shadow: inset 0 0.06em 0 oklch(1 0 0 / 0.3);
+    color: white;
+    font-family: var(--font-display);
+    font-size: 3.4em;
+    font-weight: 700;
+    backface-visibility: hidden;
+  }
+
+  .planner-front-back {
+    background: var(--brand-strong);
+  }
+
+  .planner-page {
+    --row: calc(10.35em / var(--weeks));
+    height: 100%;
+    padding: 1.22em 0.75em 0;
+    border-radius: 1.1em;
+    background: linear-gradient(oklch(0.965 0.004 85), var(--paper) 1.6em);
+    box-shadow: inset 0 0 0 0.03em oklch(0 0 0 / 0.08);
+    backface-visibility: hidden;
+  }
+
+  .planner-title {
+    padding-left: 0.42em;
+    font-size: 1.15em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .planner-year {
+    color: var(--paper-muted);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .planner-controls {
+    pointer-events: none;
+  }
+
+  .planner-nav {
+    pointer-events: auto;
+    top: 1.12em;
+    right: 0.85em;
+    transform: translateZ(2px);
+    display: flex;
+    align-items: center;
+
+    button {
+      display: grid;
+      min-width: 2.6em;
+      padding-inline: 0.4em;
+      height: 2.4em;
+      place-items: center;
+      border-radius: 0.7em;
+      color: var(--paper-muted);
+      font-size: 0.65em;
+      font-weight: 600;
+      transition:
+        background-color 150ms var(--ease-out),
+        color 150ms var(--ease-out);
+
+      &:not([aria-label]) {
+        padding-inline: 1em;
+      }
+
+      &:hover {
+        background: oklch(0 0 0 / 0.06);
+        color: var(--paper-ink);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--brand-strong);
+      }
+
+      &:disabled,
+      &[aria-disabled="true"] {
+        background: none;
+        color: var(--paper-muted);
+        cursor: default;
+        opacity: 0.35;
+      }
+    }
+
+    svg {
+      width: 1.5em;
+      height: 1.5em;
+    }
+  }
+
+  .planner-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-top: 0.35em;
+
+    > span {
+      height: 2.1em;
+      color: var(--paper-muted);
+      font-size: 0.6em;
+      font-weight: 500;
+      line-height: 2.1;
+      text-align: center;
+    }
+  }
+
+  .planner-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-auto-rows: var(--row);
+  }
+
+  .planner-day {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 0.6em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    outline: none;
+
+    &[data-outside] {
+      color: oklch(0.8 0.005 60);
+    }
+  }
+
+  .planner-day[data-continues]::after {
+    content: "";
+    position: absolute;
+    bottom: 0.18em;
+    width: 0.24em;
+    height: 0.24em;
+    border-radius: 50%;
+    background: var(--brand-strong);
+  }
+
+  .planner-number {
+    display: grid;
+    width: 1.9em;
+    height: 1.9em;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 0.82em;
+    transition:
+      background-color 150ms var(--ease-out),
+      opacity 150ms var(--ease-out);
+
+    .planner-day:hover:not([data-outside]) > & {
+      background: oklch(0 0 0 / 0.06);
+    }
+
+    .planner-day[data-today] > & {
+      background: var(--brand-strong);
+      color: white;
+    }
+
+    .planner-day[aria-pressed="true"] > &,
+    .planner-day:focus-visible > & {
+      box-shadow: 0 0 0 0.14em var(--brand-strong);
+    }
+
+    .planner-day[data-stuck] > & {
+      opacity: 0;
+    }
+  }
+
+  .planner-sticker {
+    --size: calc(var(--row) * 0.86);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--size);
+    height: var(--size);
+    margin: calc(var(--size) / -2 - 0.06em) 0 0 calc(var(--size) / -2 - 0.06em);
+
+    > .sticker {
+      width: 100%;
+      height: 100%;
+      rotate: var(--tilt);
+      transition:
+        rotate 250ms var(--ease-out),
+        scale 250ms var(--ease-out);
+
+      .planner-day:hover & {
+        rotate: 0deg;
+        scale: 1.08;
+      }
+
+      .planner-day[aria-pressed="true"] &,
+      .planner-day:focus-visible & {
+        outline: 0.14em solid var(--brand-strong);
+        outline-offset: 0.12em;
+      }
+    }
+  }
+
+  .planner-badge {
+    position: absolute;
+    right: -0.7em;
+    bottom: -0.4em;
+    display: grid;
+    min-width: 1.7em;
+    height: 1.55em;
+    padding: 0 0.35em;
+    place-items: center;
+    border-radius: 0.6em;
+    background: white;
+    box-shadow: 0 0.1em 0.35em oklch(0 0 0 / 0.25);
+    font-size: 0.55em;
+    font-weight: 700;
+
+    .planner-day[data-today] & {
+      background: var(--brand-strong);
+      color: white;
+    }
+  }
+
+  .planner-rings {
+    top: -0.75em;
+    right: 1.3em;
+    left: 1.3em;
+    display: flex;
+    justify-content: space-between;
+    isolation: isolate;
+    transform: translateZ(4px);
+    pointer-events: none;
+  }
+
+  /* A wire that comes over the top edge and goes into its hole in the page. */
+  .planner-ring {
+    position: relative;
+    width: 0.34em;
+    height: 1.4em;
+    border-radius: 1em;
+    background: linear-gradient(90deg, #77797d, #f4f5f6 38%, #c3c5c9 62%, #6c6e72);
+
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: -0.12em;
+      left: 50%;
+      z-index: -1;
+      width: 0.62em;
+      height: 0.5em;
+      margin-left: -0.31em;
+      border-radius: 1em;
+      background: oklch(0.3 0.01 60);
+    }
+  }
+
+  /* `backwards` only: once landed, the exit animation owns the transform. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-intro] > .planner-scene {
+      animation: planner-arrive 1200ms var(--ease-out) backwards;
+    }
+
+    /* Not on the closed cover. */
+    [data-intro] .planner-nav {
+      animation: nav-appear 200ms 900ms ease-out backwards;
+    }
+
+    .planner-front {
+      display: block;
+      animation: planner-open 1200ms 250ms cubic-bezier(0.65, 0, 0.35, 1) both;
+    }
+
+    .planner-turned::before {
+      transition: transform 500ms 250ms var(--ease-out);
+    }
+
+    .planner-sticker {
+      animation: sticker-land 420ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+      animation-delay: calc(var(--sticker-wait) + var(--day) * 22ms);
+    }
+
+    /* Afterwards one of them stirs every second or so, for as long as the page is open. */
+    .planner-sticker > .sticker {
+      animation: sticker-stir 8s ease-in-out calc(2600ms + var(--turn) * 1s) infinite;
+    }
+
+    /* The number stays until its sticker lands on it. */
+    .planner-day[data-stuck] > .planner-number {
+      animation: number-leave 120ms ease-out backwards;
+      animation-delay: calc(var(--sticker-wait) + var(--day) * 22ms);
+    }
+  }
+}
+
+@keyframes sticker-land {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6em) scale(0.5);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* `transform` only: the tilt and the hover use `rotate` and `scale`. */
+@keyframes sticker-stir {
+  3% {
+    transform: translateY(-0.14em) rotate(-7deg) scale(1.06);
+  }
+  6% {
+    transform: translateY(-0.08em) rotate(6deg) scale(1.05);
+  }
+  9% {
+    transform: rotate(-3deg) scale(1.02);
+  }
+  12%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes number-leave {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes nav-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes planner-arrive {
+  from {
+    transform: translateY(1.5em) rotateX(-22deg) rotateY(-62deg) rotateX(13deg);
+  }
+}
+
+/* Slides along the rings only while it is up in the air, like the pages in `Planner.tsx`. */
+@keyframes planner-open {
+  from {
+    transform: rotateX(0deg);
+  }
+  from,
+  35% {
+    translate: 0 0 3px;
+  }
+  65%,
+  to {
+    translate: 0 0 -3.2em;
+  }
+  to {
+    transform: rotateX(327deg);
+  }
+}

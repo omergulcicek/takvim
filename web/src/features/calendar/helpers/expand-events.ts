@@ -13,7 +13,7 @@ import type {
   Recurrence,
   SubjectRef,
 } from "@/features/calendar/api/events";
-import type { CalendarEvent } from "@/features/calendar/components/MonthCalendar";
+import type { CalendarEvent } from "@/features/calendar/types/calendar-event.types";
 
 function hijriFieldsFromRow(row: EventRow): HijriDateFields | null {
   if (row.calendar_system !== "hijri") return null;

@@ -38,10 +38,10 @@ export function AppleAlarmGuideDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto p-5 sm:p-6">
         <DialogHeader className="pr-6 text-left">
-          <DialogTitle>Hatırlatma için tek bir ayar</DialogTitle>
+          <DialogTitle>Hatırlatma için iki adım</DialogTitle>
           <DialogDescription>
-            Apple Takvim açılınca, sağ üstteki onaya basmadan önce bu iki adımı yapın. Yoksa{" "}
-            {alarmLabel} hatırlatması silinir.
+            Apple Takvim açılınca, sağ üstteki onaya basmadan önce bunları yap. Yoksa {alarmLabel}{" "}
+            hatırlatması silinir.
           </DialogDescription>
         </DialogHeader>
 
@@ -50,7 +50,7 @@ export function AppleAlarmGuideDialog({
             number={1}
             caption={
               <>
-                En alttaki <Strong>Abonelik Ayrıntıları</Strong>&apos;na dokunun.
+                En alttaki <Strong>Abonelik Ayrıntıları</Strong>&apos;na dokun.
               </>
             }
           >
@@ -64,7 +64,7 @@ export function AppleAlarmGuideDialog({
             number={2}
             caption={
               <>
-                <Strong>Uyarıları Sil</Strong> anahtarını kapatın.
+                <Strong>Uyarıları Sil</Strong> anahtarını kapat.
               </>
             }
           >
@@ -78,8 +78,8 @@ export function AppleAlarmGuideDialog({
         </ol>
 
         <p className="text-xs text-pretty text-muted-foreground">
-          &quot;Etkinlik Uyarıları&quot; zaten açık gelir, ona dokunmayın. Süreyi değiştirmek
-          isterseniz aboneliği silip yeniden ekleyin.
+          &quot;Etkinlik Uyarıları&quot; zaten açık gelir, ona dokunma. Süreyi değiştirmek istersen
+          aboneliği silip yeniden ekle.
         </p>
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

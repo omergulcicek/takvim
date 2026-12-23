@@ -1,6 +1,6 @@
 import { isWithinInterval, startOfDay } from "date-fns";
 
-import type { CalendarEvent } from "@/features/calendar/components/MonthCalendar";
+import type { CalendarEvent } from "@/features/calendar/types/calendar-event.types";
 
 const DAY_MS = 86_400_000;
 
@@ -55,14 +55,6 @@ export function getTurkeyToday(now: Date = new Date()): Date {
   const read = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find((part) => part.type === type)?.value);
   return new Date(read("year"), read("month") - 1, read("day"));
-}
-
-/** Savaş, hafta gibi gerçekten birden fazla güne yayılan etkinlikler. */
-export function isMultiDayEvent(event: CalendarEvent): boolean {
-  if (isShortTimedEvent(event)) return false;
-  const start = event.displayStart ?? event.start;
-  const end = event.displayEnd ?? event.end;
-  return startOfDay(start).getTime() !== startOfDay(end).getTime();
 }
 
 export function eventsInRange(

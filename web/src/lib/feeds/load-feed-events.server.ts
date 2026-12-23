@@ -4,8 +4,8 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 import type { CategoryRow } from "@/features/calendar/api/categories";
 import { fetchPublishedEventRows } from "@/features/calendar/api/fetch-published-events.server";
-import type { CalendarEvent } from "@/features/calendar/components/MonthCalendar";
 import { expandEvent } from "@/features/calendar/helpers/expand-events";
+import type { CalendarEvent } from "@/features/calendar/types/calendar-event.types";
 
 export async function fetchCategoryRows(): Promise<CategoryRow[]> {
   const supabase = getSupabaseServerClient();

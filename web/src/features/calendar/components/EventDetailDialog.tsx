@@ -2,7 +2,6 @@ import { format, isSameDay } from "date-fns";
 import { tr } from "date-fns/locale";
 
 import { formatEventDateWithHijri } from "@/lib/hijri/hijri-date";
-import { cn } from "@/lib/utils";
 
 import {
   Dialog,
@@ -11,24 +10,24 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { CalendarEvent } from "@/features/calendar/components/MonthCalendar";
-import { getCategoryColor } from "@/features/calendar/helpers/categories";
+import { Sticker } from "@/features/calendar/components/Sticker";
+import type { StickerName } from "@/features/calendar/constants/stickers.constants";
 import { decodeUrlForDisplay } from "@/features/calendar/helpers/decode-url";
+import type { CalendarEvent } from "@/features/calendar/types/calendar-event.types";
 
 type EventDetailDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   event: CalendarEvent | null;
+  sticker: StickerName | null;
 };
 
-export function EventDetailDialog({ open, onOpenChange, event }: EventDetailDialogProps) {
+export function EventDetailDialog({ open, onOpenChange, event, sticker }: EventDetailDialogProps) {
   const dateStart = event?.displayStart ?? event?.start;
   const dateEnd = event?.displayEnd ?? event?.end;
   const hasEnd = dateStart != null && dateEnd != null && dateEnd.getTime() !== dateStart.getTime();
   const isAllDay = event?.allDay ?? false;
   const isMultiDay = dateStart != null && dateEnd != null && !isSameDay(dateStart, dateEnd);
-  const firstCategory = event?.categories[0];
-  const color = getCategoryColor(firstCategory?.slug);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -39,7 +38,7 @@ export function EventDetailDialog({ open, onOpenChange, event }: EventDetailDial
               <DialogTitle>{event.title}</DialogTitle>
               {event.categories.length > 0 && (
                 <DialogDescription className="flex items-center gap-2">
-                  <span className={cn("size-2 rounded-full", color.dot)} aria-hidden />
+                  {sticker ? <Sticker name={sticker} className="size-6 -rotate-6" /> : null}
                   {event.categories.map((c) => c.name).join(", ")}
                 </DialogDescription>
               )}
@@ -100,7 +99,7 @@ export function EventDetailDialog({ open, onOpenChange, event }: EventDetailDial
                       href={event.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-medium text-brand underline-offset-4 hover:underline"
+                      className="text-link"
                     >
                       {decodeUrlForDisplay(event.sourceUrl)}
                     </a>
