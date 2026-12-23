@@ -1,46 +1,46 @@
 # Takvim
 
-**English** | [Türkçe](./README.tr.md)
+**Türkçe** | [English](./README.en.md)
 
-A free calendar subscription for Turkish religious days, anniversaries and football matches. No account, no ads. The site and the events are in Turkish.
+Dini günleri, yıl dönümlerini ve maçları kullandığın takvime ekleyen ücretsiz abonelik. Üyelik ve reklam yok.
 
 **[takvim.omergulcicek.com](https://takvim.omergulcicek.com)**
 
-[![Picking categories on the site fills a desk calendar with their stickers](./web/public/readme-video.gif)](https://takvim.omergulcicek.com)
+[![Kategoriler seçiliyor, günleri ajandaya çıkartma olarak yerleşiyor](./web/public/readme-video.gif)](https://takvim.omergulcicek.com)
 
-## How it works
+## Nasıl çalışır
 
-1. Pick the calendars you want on the site.
-2. Press the Apple Calendar, Google Calendar or Outlook button.
-3. New days and match scores arrive on their own.
+1. Sitede istediğin takvimleri seç.
+2. Apple Takvim, Google Takvim ya da Outlook düğmesine bas.
+3. Yeni günler ve maç skorları kendiliğinden gelir.
 
-Google Calendar has to be added from a computer, then it shows up on your phone too. To see each calendar in its own color, subscribe to them one by one.
+Google Takvim'e bilgisayardan eklemen gerekir, telefonuna da gelir. Her takvimi ayrı renkte görmek istersen tek tek abone ol.
 
-## Calendars
+## Takvimler
 
-| Calendar | What's in it |
+| Takvim | İçinde ne var |
 | --- | --- |
-| Religious days | Kandils, religious holidays and holy nights |
-| National and cultural days | Official days, cultural festivals and awareness weeks |
-| Historical events | Wars, conquests, sieges and remembrance days |
-| Turkish literature | Anniversaries of authors and their works |
-| Islamic history | Key dates and anniversaries |
-| Notable figures | Birth and death anniversaries of scholars, thinkers and statesmen |
-| Beşiktaş, Fenerbahçe, Galatasaray, Trabzonspor | Süper Lig and European matches |
-| National teams | Türkiye, Spain, France, England, Portugal, Germany, Argentina and Brazil |
-| Champions League, Premier League, La Liga, Serie A | Matches of the clubs it follows |
+| Dini Günler | Kandiller, bayramlar ve mübarek geceler |
+| Milli ve Kültürel Günler | Resmî günler, kültürel bayramlar ve farkındalık haftaları |
+| Tarihî Olaylar | Savaşlar, fetihler, kuşatmalar ve anma günleri |
+| Türk Edebiyatı | Yazar ve eser yıl dönümleri |
+| İslam Tarihi | Önemli günler ve yıl dönümleri |
+| Önemli Şahsiyetler | Âlimlerin, düşünürlerin ve devlet adamlarının doğum ve vefat yıl dönümleri |
+| Beşiktaş, Fenerbahçe, Galatasaray, Trabzonspor | Süper Lig ve Avrupa maçları |
+| Millî Takımlar | Türkiye, İspanya, Fransa, İngiltere, Portekiz, Almanya, Arjantin ve Brezilya |
+| Şampiyonlar Ligi, Premier Lig, La Liga, Serie A | Takip edilen kulüplerin maçları |
 
-## Use it in your own app
+## Kendi uygulamanda kullan
 
-Every calendar has an `.ics` address. No key or sign-up needed.
+Her takvimin bir `.ics` adresi var. Anahtar ya da kayıt gerekmez.
 
-| Address | Returns |
+| Adres | Ne verir |
 | --- | --- |
-| `/feeds/all.ics` | Every calendar |
-| `/feeds/dini-gunler.ics` | One calendar |
-| `/feeds/subscribe.ics?k=dini-gunler,galatasaray` | The ones you pick |
-| `/feeds/galatasaray.ics?alarm=30` | A reminder 15, 30 or 60 minutes before each match |
+| `/feeds/all.ics` | Bütün takvimler |
+| `/feeds/dini-gunler.ics` | Tek takvim |
+| `/feeds/subscribe.ics?k=dini-gunler,galatasaray` | Seçtiklerin |
+| `/feeds/galatasaray.ics?alarm=30` | Maçtan 15, 30 ya da 60 dakika önce hatırlatma |
 
-## Feedback
+## Geri bildirim
 
-Found a missing day or a mistake? [Open an issue](https://github.com/omergulcicek/takvim/issues/new) or [write to me from the site](https://takvim.omergulcicek.com/#geri-bildirim).
+Eksik bir gün ya da hata gördüysen [konu aç](https://github.com/omergulcicek/takvim/issues/new) ya da [siteden bana yaz](https://takvim.omergulcicek.com/#geri-bildirim).
