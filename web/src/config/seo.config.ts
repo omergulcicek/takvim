@@ -52,9 +52,14 @@ export function seoHeadMeta() {
     { property: "og:description", content: og.description },
     { property: "og:site_name", content: og.siteName },
     { property: "og:image", content: og.images[0].url },
+    { property: "og:image:type", content: "image/png" },
+    { property: "og:image:width", content: String(og.images[0].width) },
+    { property: "og:image:height", content: String(og.images[0].height) },
+    { property: "og:image:alt", content: og.images[0].alt },
     { name: "twitter:card", content: twitter.card },
     { name: "twitter:title", content: twitter.title },
     { name: "twitter:description", content: twitter.description },
     { name: "twitter:image", content: twitter.images[0] },
+    { name: "twitter:image:alt", content: og.images[0].alt },
   ];
 }
