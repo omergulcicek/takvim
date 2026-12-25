@@ -10,7 +10,8 @@ export const siteConfig: SiteConfig = {
   description:
     "Ücretsiz takvim aboneliği. Dini günleri, maçları ve yıl dönümlerini seç, Apple, Google ya da Outlook takvimine eklensin. Yenileri kendiliğinden gelir.",
   url: siteUrl,
-  ogImage: `${siteUrl}/og.png`,
+  // Platforms cache the image by address: raise `v` when `public/og.png` changes.
+  ogImage: `${siteUrl}/og.png?v=2`,
   links: {
     github: "https://github.com/omergulcicek/takvim",
     twitter: "https://x.com/omergulcicek",
